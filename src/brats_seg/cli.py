@@ -24,6 +24,8 @@ def main(argv=None):
     a = sub.add_parser("analyse"); a.add_argument("--reports", required=True)
     pp = sub.add_parser("postprocess"); pp.add_argument("--data", required=True); pp.add_argument("--runs", required=True)
     pp.add_argument("--out", required=True); pp.add_argument("--limit", type=int, default=0)
+    an = sub.add_parser("analysis"); an.add_argument("--data", required=True); an.add_argument("--runs", required=True)
+    an.add_argument("--out", required=True); an.add_argument("--limit", type=int, default=0)
     args = p.parse_args(argv)
 
     if args.cmd == "download":
@@ -49,6 +51,13 @@ def main(argv=None):
     elif args.cmd == "postprocess":
         from .postprocess import run
         print(json.dumps(run(args.data, args.runs, args.out, limit=args.limit), indent=2))
+    elif args.cmd == "analysis":
+        import pandas as pd
+        from .analysis import run as run_analysis
+        csv = run_analysis(args.data, args.runs, args.out, limit=args.limit)
+        df = pd.read_csv(csv)
+        cols = [f"{k}_{r}" for k in ("dice", "lw_dice") for r in ("WT", "TC", "ET")]
+        print(df[df.seed == "ensemble"].groupby(["model", "tta"])[cols].mean().round(4).to_string())
     elif args.cmd == "analyse":
         import pandas as pd
         from .evaluate import summarise, summary_markdown

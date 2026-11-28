@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased (v0.3 analysis)
+
+- `brats-seg analysis`: on the test cases, per seed and seed ensemble, with and without flip test-time augmentation
+  (8 mirrorings): Dice, HD95, BraTS 2023 lesion-wise Dice and HD95 (`lesionwise.py`, re-implemented: 26-connected
+  lesions, lesions under 50 voxels dropped, 3-voxel dilation for matching, 374 for missed and false-positive
+  lesions), false-positive lesion counts, inference time per case and parameter count. Resumes from a partial CSV.
+- Notebook `04_brats_analysis_gpu.ipynb` (inference only, about 6 to 7 hours on a T4).
+
 ## Unreleased
 
 - `brats-seg postprocess`: enhancing-tumour volume rule (Isensee et al., 2018), threshold chosen on validation per ensemble, test scored once, with a paired patient-level bootstrap.
