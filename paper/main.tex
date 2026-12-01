@@ -56,7 +56,8 @@ convolutional baselines, while careful re-evaluations argue that a well-configur
 and that many claimed gains come from weak baselines and uneven protocols \citep{isensee2021nnunet,isensee2024revisited}.
 These comparisons are almost always made on mean voxel Dice and the 95th-percentile Hausdorff distance (HD95).
 
-In 2023 BraTS moved its ranking to lesion-wise metrics \citep{moawad2023mets}. Each connected component of the
+In 2023 the BraTS challenges, adult glioma among them, moved their ranking to lesion-wise metrics
+\citep{moawad2023mets}. Each connected component of the
 reference is scored on its own, and every predicted component that touches no reference lesion is counted as a
 false positive with a Dice of 0 and an HD95 of 374\,mm. Voxel Dice hardly notices a few stray voxels; the
 lesion-wise score is built to notice them. This matters for the clinic, where a spurious enhancing focus is a
@@ -111,8 +112,9 @@ averages the three seeds' probabilities. TTA averages probabilities over the eig
 axes \citep{wang2019tta}; every case is scored with and without TTA, from the same forward passes.
 
 \paragraph{Metrics.} Voxel Dice and HD95 follow BraTS conventions (HD95 of 373.13 when exactly one of prediction
-and reference is empty; Dice 1 when both are). The lesion-wise metric follows the BraTS 2023 definition
-\citep{moawad2023mets} and is our own re-implementation: reference components (26-connectivity) under 50 voxels
+and reference is empty; Dice 1 when both are). The lesion-wise metric follows the definition used across the BraTS 2023
+challenges, including adult glioma, as described for BraTS-METS \citep{moawad2023mets}; it is our own
+re-implementation: reference components (26-connectivity) under 50 voxels
 are dropped; each reference lesion is dilated by 3 voxels and matched to every predicted component that touches
 it; a missed lesion and each unmatched predicted component score Dice 0 and HD95 374; the case score is the sum
 over lesions divided by the number of reference lesions plus false positives. Predicted components are not
@@ -247,10 +249,9 @@ And when two models are equivalent in accuracy, cost decides: here the U-Net is 
 \item \textbf{One split, one dataset.} One patient-level split of the public training cohort; no external
   test set and no other tumour types. Hyperparameters other than the learning rate were shared, not tuned per
   model, and SwinUNETR was used at feature size 24.
-\item \textbf{Post-processing.} We report raw thresholded outputs. A validation-tuned rule that empties ET below
-  a volume threshold changed test ET Dice by less than 0.005 for either model in our earlier run and is not part
-  of this comparison; connected-component filtering, which would target exactly these false positives, was not
-  studied.
+\item \textbf{Post-processing.} We report raw thresholded outputs. Post-processing rules, including
+  connected-component filtering, which would target exactly these false positives, are not part of this
+  comparison.
 \item \textbf{Not a medical device.} Research software; no clinical claims.
 \end{itemize}
 
