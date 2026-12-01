@@ -1,6 +1,6 @@
 # Brain-tumour segmentation on BraTS-GLI: 3D U-Net vs SwinUNETR
 
-Version `0.1.0` · Research software, not a medical device.
+Version `0.2.0` · Research software, not a medical device.
 
 Adult glioma segmentation on multi-parametric MRI from the **BraTS 2023 adult glioma (BraTS-GLI)** training cohort: four co-registered sequences per case (T1, T1 with contrast, T2, T2-FLAIR) and expert labels for the non-enhancing tumour core, the surrounding FLAIR hyperintensity and the enhancing tumour. Two architectures are compared under one protocol:
 
@@ -14,6 +14,26 @@ What makes the comparison trustworthy:
 - **Three regions** with the BraTS conventions: whole tumour (WT), tumour core (TC), enhancing tumour (ET); HD95 = 373.13 when exactly one of prediction and reference is empty.
 - **Three seeds per model**, seed ensembles, 95% bootstrap intervals over patients, and the paired SwinUNETR minus U-Net difference.
 - **Voxel calibration** (expected calibration error inside the brain box) next to Dice.
+
+## Results (test set: 252 cases, 227 patients, seed ensembles)
+
+| | Dice WT / TC / ET | Lesion-wise Dice WT / TC / ET | False-positive ET lesions | Seconds per case, one model |
+|---|---|---|---|---|
+| U-Net | 0.930 / 0.904 / 0.858 | 0.699 / 0.800 / 0.732 | 129 | 0.43 |
+| SwinUNETR | 0.929 / 0.903 / 0.855 | 0.681 / 0.787 / 0.715 | 228 | 0.99 |
+| U-Net + 8-flip TTA | 0.930 / 0.904 / 0.858 | 0.696 / 0.805 / 0.728 | 123 | 3.5 |
+| SwinUNETR + 8-flip TTA | 0.931 / 0.906 / 0.857 | 0.702 / 0.803 / 0.729 | 208 | 7.9 |
+
+- **Voxel Dice: equivalent** within ±0.01 in all three regions, with and without TTA (two one-sided tests, patient bootstrap).
+- **Lesion-wise: U-Net ahead without TTA** (ET −0.017 for SwinUNETR, 95% CI −0.035 to −0.0001), driven by SwinUNETR's extra false-positive components, present in every seed.
+- **TTA helps only SwinUNETR** (lesion-wise +0.014 to +0.022) and closes the gap; the U-Net is unchanged by TTA and is cheaper to train (126 vs 218 min) and run.
+
+Per-case scores: `results/analysis_per_case.csv`. Every number and figure in the paper: `python scripts/paper_stats.py`.
+The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not the official container.
+
+## Paper
+
+`paper/main.pdf`: *Equal in Voxels, Not in Lesions: A Paired Comparison of a 3D U-Net and SwinUNETR on BraTS 2023 Adult Glioma*.
 
 ## Data access and governance
 
@@ -41,8 +61,8 @@ brats-seg analyse --reports reports
 
 | Version | Scope |
 |---|---|
-| **0.1** | Data pipeline, patient-level split, both models, native-space evaluation (this release) |
-| 0.2 | Results for three seeds per model, calibration and failure analysis by tumour size |
+| 0.1 | Data pipeline, patient-level split, both models, native-space evaluation |
+| **0.2** | Three seeds per model, ensembles, lesion-wise metrics, flip TTA, cost, paper (this release) |
 | 0.3 | Robustness: missing sequences and other BraTS cohorts (meningioma, metastases, paediatric) |
 | 1.0 | Paper, released weights on Hugging Face and a browser viewer for MRI slices with the predicted regions |
 

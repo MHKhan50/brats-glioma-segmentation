@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased (v0.3 analysis)
+## 0.2.0 — 2026-12-01
+
+- Paper (`paper/`): voxel vs lesion-wise comparison, equivalence tests, TTA effect, cost.
+- `scripts/paper_stats.py` recomputes every number and figure from `results/analysis_per_case.csv` and `results/cost.json` (patient bootstrap, 10,000 resamples).
+- Results committed: per-case scores (no images) and training cost.
 
 - `brats-seg analysis`: on the test cases, per seed and seed ensemble, with and without flip test-time augmentation
   (8 mirrorings): Dice, HD95, BraTS 2023 lesion-wise Dice and HD95 (`lesionwise.py`, re-implemented: 26-connected
@@ -8,12 +12,10 @@
   lesions), false-positive lesion counts, inference time per case and parameter count. Resumes from a partial CSV.
 - Notebook `04_brats_analysis_gpu.ipynb` (inference only, about 6 to 7 hours on a T4).
 
-## Unreleased
 
 - `brats-seg postprocess`: enhancing-tumour volume rule (Isensee et al., 2018), threshold chosen on validation per ensemble, test scored once, with a paired patient-level bootstrap.
 - Notebook `03_brats_postprocess_gpu.ipynb` (inference only, about 4 to 5 hours on a T4).
 
-## Unreleased
 
 - Training saves a checkpoint after every epoch (model, optimiser, scheduler, scaler, history) and resumes from it when a session stops; finished runs are skipped. Two data-loading workers instead of four, to lower memory use. The GPU notebook restores checkpoints from its own earlier output and tests resuming in the smoke step.
 

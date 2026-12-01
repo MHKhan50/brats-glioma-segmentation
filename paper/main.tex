@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Equal in Voxels, Not in Lesions: A Paired Comparison of a 3D U-Net and SwinUNETR on BraTS 2023 Adult Glioma},pdfauthor={Muzammal Hussain}}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\emergencystretch}{3em}
+
+\title{\textbf{Equal in Voxels, Not in Lesions:\\A Paired Comparison of a 3D U-Net and SwinUNETR\\on BraTS 2023 Adult Glioma}}
+\author{Muzammal Hussain\\
+\small Independent researcher, Glasgow, United Kingdom\\
+\small \href{mailto:muzammal@masmatixinnovations.co.uk}{muzammal@masmatixinnovations.co.uk}\\
+\small ORCID: \href{https://orcid.org/0009-0001-2570-5686}{0009-0001-2570-5686}}
+\date{\small December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Architecture comparisons in brain-tumour segmentation are usually read from mean voxel Dice. We trained a
+convolutional 3D U-Net (nnU-Net-style residual \code{DynUNet}, 31.4M parameters) and a SwinUNETR (15.7M) under one
+protocol on the BraTS 2023 adult glioma training cohort (1,251 cases, split by patient), three seeds each, and
+scored the seed ensembles on 252 held-out cases from 227 patients in the original image space. On voxel Dice the
+two models are statistically equivalent within $\pm0.01$ for whole tumour, tumour core and enhancing tumour (two
+one-sided tests, patient bootstrap), a margin an order of magnitude below the disagreement between human raters.
+The BraTS 2023 lesion-wise metric, which charges every spurious connected component a Dice of 0 and a distance of
+374\,mm, separates them: without test-time augmentation SwinUNETR produced 228 false-positive enhancing-tumour
+lesions against 129 for the U-Net, and its lesion-wise enhancing-tumour Dice was 0.017 lower (95\% CI
+$-0.035$ to $-0.0001$). The excess was present in every seed. Averaging over the eight axis flips at test time
+raised SwinUNETR's lesion-wise Dice by 0.014 to 0.022 in all three regions and left the U-Net unchanged, after
+which the lesion-wise difference was $+0.001$ ($-0.015$ to $+0.018$). SwinUNETR was also 2.3 times slower per
+forward pass and 1.7 times slower to train. Which architecture ``wins'' therefore depends on the metric and on the
+inference protocol, and a comparison that reports only one of them can reach the wrong conclusion. Code, per-case
+scores and the analysis script are public; the images are not redistributed.
+\end{abstract}
+
+\section{Introduction}
+
+Since the first BraTS benchmark \citep{menze2015brats}, glioma segmentation has been the proving ground for new
+3D architectures. Transformer hybrids such as SwinUNETR \citep{hatamizadeh2022swinunetr} were reported to beat
+convolutional baselines, while careful re-evaluations argue that a well-configured U-Net is still as good or better
+and that many claimed gains come from weak baselines and uneven protocols \citep{isensee2021nnunet,isensee2024revisited}.
+These comparisons are almost always made on mean voxel Dice and the 95th-percentile Hausdorff distance (HD95).
+
+In 2023 BraTS moved its ranking to lesion-wise metrics \citep{moawad2023mets}. Each connected component of the
+reference is scored on its own, and every predicted component that touches no reference lesion is counted as a
+false positive with a Dice of 0 and an HD95 of 374\,mm. Voxel Dice hardly notices a few stray voxels; the
+lesion-wise score is built to notice them. This matters for the clinic, where a spurious enhancing focus is a
+different finding from a slightly wrong tumour boundary \citep{maierhein2024metrics}.
+
+We ask a narrow question with a careful design: under one protocol, do a 3D U-Net and a SwinUNETR differ on BraTS
+2023 adult glioma, and does the answer change with the metric and with test-time augmentation (TTA)? The
+contributions are:
+\begin{itemize}
+\item a paired, patient-level comparison with three seeds per model, seed ensembles, and equivalence tests with a
+  stated margin rather than ``no significant difference'';
+\item voxel and lesion-wise metrics side by side on the same predictions, with false-positive and missed lesions
+  counted;
+\item the effect of eight-flip TTA on each model, and the training and inference cost of each;
+\item an open, resumable pipeline that scores in the original image grid, with per-case results and the script
+  that produces every number in this paper.
+\end{itemize}
+
+\section{Data}
+
+We used the BraTS 2023 adult glioma (BraTS-GLI) training cohort from Synapse \citep{baid2021rsna,bakas2017advancing}:
+1,251 cases, each with T1, contrast-enhanced T1, T2 and T2-FLAIR images co-registered to one template at
+1\,mm$^3$, and expert labels for non-enhancing tumour core, surrounding FLAIR hyperintensity and enhancing tumour.
+We score the three BraTS regions: whole tumour (WT, all labels), tumour core (TC, core and enhancing) and
+enhancing tumour (ET). Case identifiers encode patient and timepoint, so we split by patient (70/10/20, seed 0):
+878 training cases (793 patients), 121 validation cases (113) and 252 test cases (227). No timepoint of a test
+patient was seen in training or model selection. The official validation and test sets have no public labels and
+were not used. Five test cases have no enhancing tumour in the reference. The data terms forbid redistribution, so
+only per-case scores are released.
+
+\section{Methods}
+
+\paragraph{Preprocessing.} Each case is cropped to the non-zero box of the four sequences (2-voxel margin),
+resampled to $128^3$ (linear for images, nearest for labels), z-scored per sequence inside the brain and clipped
+to $[-4, 6]$ standard deviations. The crop box and the original grid are stored, so predictions are mapped back
+and scored at native resolution.
+
+\paragraph{Models.} The U-Net is MONAI's \code{DynUNet} \citep{cardoso2022monai} in the nnU-Net style: six
+resolution levels, residual blocks, instance normalisation, filters 32 to 320, 31,411,811 parameters. SwinUNETR
+uses feature size 24 with gradient checkpointing, 15,705,621 parameters \citep{hatamizadeh2022swinunetr}. Both
+output three sigmoid channels (WT, TC, ET).
+
+\paragraph{Training.} Identical for both models except the learning rate: 60 epochs, batch size 4, random $96^3$
+crops (two thirds centred near tumour), random flips on all three axes and intensity scale and shift, Dice plus
+binary cross-entropy loss, AdamW (weight decay $10^{-5}$) with cosine decay, mixed precision, learning rate
+$10^{-3}$ for the U-Net and $2\times10^{-4}$ for SwinUNETR. The checkpoint with the best validation mean Dice
+(checked every five epochs) is kept. Each model was trained with seeds 0, 1 and 2 on Kaggle NVIDIA T4 GPUs.
+
+\paragraph{Inference.} Sliding windows of $96^3$ with 50\% overlap and Gaussian blending. Probabilities are mapped
+to the native grid, thresholded at 0.5 and made nested (ET $\subseteq$ TC $\subseteq$ WT). The seed ensemble
+averages the three seeds' probabilities. TTA averages probabilities over the eight mirrorings of the three spatial
+axes \citep{wang2019tta}; every case is scored with and without TTA, from the same forward passes.
+
+\paragraph{Metrics.} Voxel Dice and HD95 follow BraTS conventions (HD95 of 373.13 when exactly one of prediction
+and reference is empty; Dice 1 when both are). The lesion-wise metric follows the BraTS 2023 definition
+\citep{moawad2023mets} and is our own re-implementation: reference components (26-connectivity) under 50 voxels
+are dropped; each reference lesion is dilated by 3 voxels and matched to every predicted component that touches
+it; a missed lesion and each unmatched predicted component score Dice 0 and HD95 374; the case score is the sum
+over lesions divided by the number of reference lesions plus false positives. Predicted components are not
+size-filtered.
+
+\paragraph{Statistics.} All intervals are percentile bootstraps over patients (10,000 resamples), so the
+timepoints of one patient stay together. Model differences are SwinUNETR minus U-Net on the seed ensembles,
+paired by case. We call the models equivalent on a metric when the 90\% interval of the difference lies inside
+$\pm0.01$ Dice, i.e.\ two one-sided tests at $\alpha=0.05$ \citep{schuirmann1987tost}. The margin is deliberately
+strict: Menze et~al.\ report pairwise inter-rater Dice of 0.74 to 0.85 across the three regions
+\citep{menze2015brats}, so a 0.01 difference is far below what separates two experts. Seed spread is the standard
+deviation of the three per-seed means.
+
+\section{Results}
+
+\paragraph{Voxel metrics: equivalent.} The ensembles reach almost the same voxel Dice (Table~\ref{tab:main}).
+Without TTA the SwinUNETR minus U-Net differences are $-0.001$ (90\% CI $-0.003$ to $+0.002$) for WT, $-0.001$
+($-0.006$ to $+0.004$) for TC and $-0.003$ ($-0.006$ to $-0.0001$) for ET. All three intervals lie inside
+$\pm0.01$, so the models are equivalent on voxel Dice; the ET interval also excludes zero, a real but negligible
+U-Net advantage. With TTA the differences are $+0.001$, $+0.002$ and $-0.001$, again all equivalent
+(Fig.~\ref{fig:diff}, left). No voxel HD95 difference is distinguishable from zero. Per-seed results agree: mean
+ET Dice is $0.856\pm0.005$ for the U-Net and $0.850\pm0.002$ for SwinUNETR.
+
+\begin{table}[t]
+\centering
+\caption{Test set, 252 cases from 227 patients, seed ensembles. Mean with 95\% patient-bootstrap interval for
+Dice; means for HD95 (mm). LW = BraTS 2023 lesion-wise.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccccc}
+\toprule
+Model & TTA & Region & Dice & HD95 & LW Dice & LW HD95 \\
+\midrule
+U-Net     & no  & WT & 0.930 (0.918--0.940) & 3.7 & 0.699 (0.660--0.738) & 77.0 \\
+          &     & TC & 0.904 (0.882--0.922) & 3.1 & 0.800 (0.767--0.832) & 32.3 \\
+          &     & ET & 0.858 (0.834--0.879) & 9.5 & 0.732 (0.696--0.767) & 47.4 \\
+SwinUNETR & no  & WT & 0.929 (0.916--0.940) & 3.9 & 0.681 (0.641--0.718) & 86.7 \\
+          &     & TC & 0.903 (0.880--0.922) & 3.0 & 0.787 (0.752--0.821) & 37.9 \\
+          &     & ET & 0.855 (0.831--0.876) & 9.5 & 0.715 (0.677--0.752) & 56.7 \\
+\midrule
+U-Net     & yes & WT & 0.930 (0.918--0.941) & 3.3 & 0.696 (0.655--0.734) & 79.2 \\
+          &     & TC & 0.904 (0.882--0.923) & 3.1 & 0.805 (0.771--0.837) & 29.2 \\
+          &     & ET & 0.858 (0.834--0.880) & 9.5 & 0.728 (0.692--0.764) & 49.0 \\
+SwinUNETR & yes & WT & 0.931 (0.919--0.941) & 3.5 & 0.702 (0.663--0.740) & 78.5 \\
+          &     & TC & 0.906 (0.884--0.924) & 2.9 & 0.803 (0.769--0.835) & 33.0 \\
+          &     & ET & 0.857 (0.834--0.878) & 9.4 & 0.729 (0.692--0.765) & 50.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_differences.pdf}
+\caption{SwinUNETR minus U-Net, seed ensembles, paired by case. Thick bars: 90\% interval (equivalence test);
+thin bars: 95\% interval. Shaded band: $\pm0.01$ equivalence margin. Left: voxel Dice, equivalent in every
+region with and without TTA. Right: lesion-wise Dice, lower for SwinUNETR without TTA and level with TTA; none
+of the lesion-wise intervals fits inside the margin.}
+\label{fig:diff}
+\end{figure}
+
+\paragraph{Lesion-wise metrics: a gap from false positives.} On the same predictions the lesion-wise score
+favours the U-Net without TTA: $-0.018$ ($-0.043$ to $+0.005$) for WT, $-0.013$ ($-0.033$ to $+0.006$) for TC
+and $-0.017$ ($-0.035$ to $-0.0001$) for ET, with a lesion-wise ET HD95 9.2\,mm worse (95\% CI $+1.5$ to
+$+17.1$). The ET interval only just excludes zero, so we read it as a consistent direction rather than a large
+effect. The source is visible in the lesion counts (Fig.~\ref{fig:fp}). The test set holds 360 reference ET
+lesions; the U-Net ensemble missed 21 and SwinUNETR 23, nearly the same, but SwinUNETR produced 228
+false-positive ET components against 129 for the U-Net, and 181 against 159 for WT. The excess appears in every
+seed: 235, 229 and 254 false-positive ET components for SwinUNETR seeds 0 to 2, against 157, 171 and 157 for the
+U-Net. The false positives are concentrated: about half of each model's ET false positives come from its five
+worst cases, and one SwinUNETR case alone has 45.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\linewidth]{fig_false_positives.pdf}
+\caption{False-positive lesions (predicted components touching no dilated reference lesion), summed over the 252
+test cases, seed ensembles. Reference lesions: 381 WT, 337 TC, 360 ET.}
+\label{fig:fp}
+\end{figure}
+
+\paragraph{Test-time augmentation helps only SwinUNETR.} For SwinUNETR, eight-flip TTA raised lesion-wise Dice
+by $+0.022$ (95\% CI $+0.004$ to $+0.040$) for WT, $+0.016$ ($+0.003$ to $+0.030$) for TC and $+0.014$ ($+0.003$
+to $+0.026$) for ET, and lowered lesion-wise ET HD95 by 6.1\,mm ($-10.8$ to $-1.7$); voxel Dice rose by only
+0.002 to 0.003. For the U-Net no TTA effect was distinguishable from zero ($-0.003$, $+0.005$ and $-0.004$
+lesion-wise). After TTA the lesion-wise differences between the models are $+0.007$ ($-0.019$ to $+0.032$) for
+WT, $-0.002$ ($-0.018$ to $+0.015$) for TC and $+0.001$ ($-0.015$ to $+0.018$) for ET. The intervals are too
+wide to claim lesion-wise equivalence at $\pm0.01$, but the gap is gone. TTA did not remove most of SwinUNETR's
+false positives (228 to 208 for ET); it reduced the number of cases that have any (50 to 41, against 45 for the
+U-Net with TTA). Because the lesion-wise score is a per-case ratio, a few cases with many false positives weigh
+less than many cases with one, and that is where TTA acted.
+
+\paragraph{Ensembling.} Averaging three seeds helped both models on the lesion-wise metric more than on voxel
+Dice. For the U-Net without TTA, lesion-wise WT Dice rose from a per-seed mean of $0.637\pm0.015$ to 0.699 for
+the ensemble and ET from $0.719\pm0.009$ to 0.732; voxel ET Dice moved from 0.856 to 0.858. Seed ensembles are
+thus a second source of false-positive suppression, independent of TTA.
+
+\paragraph{Cost.} SwinUNETR has half the parameters but took 218 minutes per training run against 126 for the
+U-Net (means of three seeds, same GPU type and epochs), and 0.99 against 0.43 seconds per forward pass of one
+case (sliding window, mean over seeds; 7.9 against 3.5 seconds for eight flips). With TTA and a three-seed
+ensemble that is 24 against 10 seconds per case.
+
+\section{Discussion}
+
+The two architectures are interchangeable on the metric most papers report. They are not interchangeable on the
+metric BraTS now ranks by: without TTA, SwinUNETR leaves more small spurious components, and the lesion-wise
+score charges each of them in full. A study that reports only voxel Dice would call this a tie; a study that
+reports only lesion-wise scores without TTA would call it a U-Net win; one that uses TTA for both would again see
+a tie. The inference protocol is therefore part of the architecture comparison and should be fixed and reported
+with it, in line with the call for more rigorous validation of new architectures \citep{isensee2024revisited}.
+
+Why would flips help SwinUNETR alone? A plausible reading, which we have not tested, is that its predictions are
+less stable at small scales: averaging mirrored predictions cancels components that appear in only some
+orientations, while the U-Net's output already changes little under flips (its voxel Dice moved by 0.0004 with
+TTA). Training both models with flip augmentation did not make the SwinUNETR output flip-invariant.
+
+For practice, the results suggest three things. Report lesion counts, not only mean scores, because a mean hides
+whether errors are many small ones or a few large ones. Fix TTA and ensembling before comparing architectures.
+And when two models are equivalent in accuracy, cost decides: here the U-Net is the cheaper choice at every step.
+
+\section{Limitations}
+
+\begin{itemize}
+\item \textbf{Lesion-wise metric re-implemented.} We did not run the official BraTS evaluation container. Our
+  implementation follows the published definition (50-voxel minimum lesion, 3-voxel dilation for matching, Dice 0
+  and HD95 374 for misses and false positives) but does not size-filter predicted components; if the official
+  code removes small predicted components, absolute lesion-wise scores would be higher and the false-positive
+  counts lower for both models. The comparison between models uses the same code on the same predictions.
+\item \textbf{Resolution and budget.} Images are resampled to $128^3$ inside the brain box, below native
+  resolution, and training is 60 epochs on one GPU type. Absolute scores are below challenge-winning systems,
+  which use larger budgets and ensembles \citep{ferreira2024faking}; the conclusions concern this matched
+  protocol.
+\item \textbf{One split, one dataset.} One patient-level split of the public training cohort; no external
+  test set and no other tumour types. Hyperparameters other than the learning rate were shared, not tuned per
+  model, and SwinUNETR was used at feature size 24.
+\item \textbf{Post-processing.} We report raw thresholded outputs. A validation-tuned rule that empties ET below
+  a volume threshold changed test ET Dice by less than 0.005 for either model in our earlier run and is not part
+  of this comparison; connected-component filtering, which would target exactly these false positives, was not
+  studied.
+\item \textbf{Not a medical device.} Research software; no clinical claims.
+\end{itemize}
+
+\section{Conclusion}
+
+On BraTS 2023 adult glioma, under one protocol, a 3D U-Net and SwinUNETR are equivalent on voxel Dice within
+$\pm0.01$ in all three regions. Without test-time augmentation SwinUNETR produces more false-positive lesions and
+scores lower on the lesion-wise metric; eight-flip TTA closes that gap for SwinUNETR and does nothing for the
+U-Net. The U-Net is faster to train and to run. Architecture claims in this task should state the metric, the
+TTA and the ensembling they were made under.
+
+\section*{Data and code availability}
+
+Code, the per-case results (\code{results/analysis\_per\_case.csv}, 4,032 rows: two models, three seeds plus
+ensemble, with and without TTA, 252 cases), training cost (\code{results/cost.json}) and the script that
+recomputes every number and figure (\code{scripts/paper\_stats.py}) are at
+\url{https://github.com/MHKhan50/brats-glioma-segmentation}. The images must be obtained from Synapse under the
+BraTS data terms.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
