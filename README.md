@@ -35,7 +35,7 @@ The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not 
 
 ## Paper
 
-`paper/main.pdf`: *Equal in Voxels, Not in Lesions: A Paired Comparison of a 3D U-Net and SwinUNETR on BraTS 2023 Adult Glioma*.
+*Equal in Voxels, Not in Lesions: A Paired Comparison of a 3D U-Net and SwinUNETR on BraTS 2023 Adult Glioma*, preprint, December 2026: [doi:10.5281/zenodo.24720800](https://doi.org/10.5281/zenodo.24720800) (PDF also in `paper/main.pdf`).
 
 ## Data access and governance
 
@@ -75,6 +75,15 @@ Code: MIT. BraTS data: their own terms; not included.
 ## Citation
 
 ```bibtex
+@misc{hussain2026equal,
+  author    = {Hussain, Muzammal},
+  title     = {{Equal in Voxels, Not in Lesions: A Paired Comparison of a 3D U-Net and SwinUNETR on BraTS 2023 Adult Glioma}},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24720800},
+  note      = {Preprint}
+}
+
 @software{hussain2026brats,
   author    = {Hussain, Muzammal},
   title     = {{Brain-tumour segmentation on BraTS-GLI: 3D U-Net vs SwinUNETR}},
