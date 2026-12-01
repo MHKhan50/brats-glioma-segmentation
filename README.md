@@ -1,5 +1,7 @@
 # Brain-tumour segmentation on BraTS-GLI: 3D U-Net vs SwinUNETR
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24713525.svg)](https://doi.org/10.5281/zenodo.24713525)
+
 Version `0.2.0` · Research software, not a medical device.
 
 Adult glioma segmentation on multi-parametric MRI from the **BraTS 2023 adult glioma (BraTS-GLI)** training cohort: four co-registered sequences per case (T1, T1 with contrast, T2, T2-FLAIR) and expert labels for the non-enhancing tumour core, the surrounding FLAIR hyperintensity and the enhancing tumour. Two architectures are compared under one protocol:
@@ -69,3 +71,17 @@ brats-seg analyse --reports reports
 ## Licence
 
 Code: MIT. BraTS data: their own terms; not included.
+
+## Citation
+
+```bibtex
+@software{hussain2026brats,
+  author    = {Hussain, Muzammal},
+  title     = {{Brain-tumour segmentation on BraTS-GLI: 3D U-Net vs SwinUNETR}},
+  year      = {2026},
+  publisher = {Zenodo},
+  version   = {v0.2.0},
+  doi       = {10.5281/zenodo.24713525},
+  url       = {https://doi.org/10.5281/zenodo.24713525}
+}
+```

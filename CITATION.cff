@@ -4,6 +4,7 @@ title: "Brain-tumour segmentation on BraTS-GLI: 3D U-Net vs SwinUNETR"
 version: 0.2.0
 date-released: 2026-12-01
 license: MIT
+doi: 10.5281/zenodo.24713525
 repository-code: "https://github.com/MHKhan50/brats-glioma-segmentation"
 authors:
   - family-names: Hussain
