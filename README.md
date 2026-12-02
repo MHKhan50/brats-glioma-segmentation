@@ -45,6 +45,7 @@ The data are **not redistributed** here. Each user needs their own Synapse accou
 
 1. **"BraTS-GLI Download and Preprocess (CPU)"**: import `notebooks/01_brats_preprocess_cpu.ipynb`; CPU, Internet on, secret attached. About 1.5–2 hours; output about 13 GB.
 2. **"BraTS-GLI 3D U-Net vs SwinUNETR (GPU)"**: import `notebooks/02_brats_train_gpu.ipynb`; GPU T4 x2; add the output of notebook 1 as input. Each session trains the seeds named in the training cell; finished seeds are restored from attached earlier outputs and skipped.
+3. **"BraTS-GLI Release Trained Weights"**: import `notebooks/05_release_weights.ipynb`; CPU, Internet on; add the output of notebook 2 as input. Checks and strips the six checkpoints, writes `config.json` and the model card (`hf/README.md`), and uploads them to Hugging Face if the secret `HF_TOKEN` is set. No images are read or written.
 
 ## Run locally
 
