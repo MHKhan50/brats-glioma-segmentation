@@ -26,6 +26,8 @@ def main(argv=None):
     pp.add_argument("--out", required=True); pp.add_argument("--limit", type=int, default=0)
     an = sub.add_parser("analysis"); an.add_argument("--data", required=True); an.add_argument("--runs", required=True)
     an.add_argument("--out", required=True); an.add_argument("--limit", type=int, default=0)
+    fs = sub.add_parser("fpsize"); fs.add_argument("--data", required=True); fs.add_argument("--runs", required=True)
+    fs.add_argument("--out", required=True); fs.add_argument("--limit", type=int, default=0)
     args = p.parse_args(argv)
 
     if args.cmd == "download":
@@ -58,6 +60,10 @@ def main(argv=None):
         df = pd.read_csv(csv)
         cols = [f"{k}_{r}" for k in ("dice", "lw_dice") for r in ("WT", "TC", "ET")]
         print(df[df.seed == "ensemble"].groupby(["model", "tta"])[cols].mean().round(4).to_string())
+    elif args.cmd == "fpsize":
+        from .fpsize import run as run_fp, summarise as sum_fp
+        run_fp(args.data, args.runs, args.out, limit=args.limit)
+        print(json.dumps(sum_fp(args.out), indent=2))
     elif args.cmd == "analyse":
         import pandas as pd
         from .evaluate import summarise, summary_markdown
