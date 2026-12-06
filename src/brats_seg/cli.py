@@ -28,6 +28,8 @@ def main(argv=None):
     an.add_argument("--out", required=True); an.add_argument("--limit", type=int, default=0)
     fs = sub.add_parser("fpsize"); fs.add_argument("--data", required=True); fs.add_argument("--runs", required=True)
     fs.add_argument("--out", required=True); fs.add_argument("--limit", type=int, default=0)
+    ms = sub.add_parser("missing"); ms.add_argument("--data", required=True); ms.add_argument("--runs", required=True)
+    ms.add_argument("--out", required=True); ms.add_argument("--limit", type=int, default=0)
     args = p.parse_args(argv)
 
     if args.cmd == "download":
@@ -64,6 +66,13 @@ def main(argv=None):
         from .fpsize import run as run_fp, summarise as sum_fp
         run_fp(args.data, args.runs, args.out, limit=args.limit)
         print(json.dumps(sum_fp(args.out), indent=2))
+    elif args.cmd == "missing":
+        from .missing import markdown, run as run_missing, summarise
+        csv = run_missing(args.data, args.runs, args.out, limit=args.limit)
+        s_ = summarise(csv)
+        (Path(args.out) / "missing_sequence_summary.json").write_text(json.dumps(s_, indent=2))
+        (Path(args.out) / "missing_sequence_summary.md").write_text(markdown(s_))
+        print(markdown(s_))
     elif args.cmd == "analyse":
         import pandas as pd
         from .evaluate import summarise, summary_markdown

@@ -94,6 +94,7 @@ brats-seg analyse --reports reports
 | 0.1 | Data pipeline, patient-level split, both models, native-space evaluation |
 | **0.2** | Three seeds per model, ensembles, lesion-wise metrics, flip TTA, cost, paper (this release) |
 | 0.3 | Robustness: missing sequences and other BraTS cohorts (meningioma, metastases, paediatric) |
+| 0.5 | Missing-sequence test of the trained models (`missing` command, notebook 08), in progress |
 | 1.0 | Paper, released weights on Hugging Face and a browser viewer for MRI slices with the predicted regions |
 
 ## Licence
