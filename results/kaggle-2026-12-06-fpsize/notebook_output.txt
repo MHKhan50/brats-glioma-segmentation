@@ -1,0 +1,612 @@
+5d703bc v0.4 setup: size of every predicted lesion and a validation-chosen ET size filter (fpsize command, notebook 07)
+
+.................                                                        [100%]
+17 passed in 2.93s
+
+restored swinunetr_s0_best.pt
+restored swinunetr_s1_best.pt
+restored swinunetr_s2_best.pt
+restored unet_s0_best.pt
+restored unet_s1_best.pt
+restored unet_s2_best.pt
+restored swinunetr_s0_meta.json
+restored swinunetr_s1_meta.json
+restored swinunetr_s2_meta.json
+restored unet_s0_meta.json
+restored unet_s1_meta.json
+restored unet_s2_meta.json
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796513886.076574     107 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+{
+  "thresholds": [
+    0,
+    10,
+    20,
+    50,
+    100,
+    200,
+    500
+  ],
+  "models": {
+    "swinunetr": {
+      "WT": {
+        "false_positives": 4,
+        "true_components": 7,
+        "fp_voxels_q25_median_q75": [
+          9,
+          15,
+          21
+        ],
+        "tp_voxels_q25_median_q75": [
+          75,
+          127,
+          59813
+        ],
+        "fp_under_10_voxels": 1,
+        "fp_under_20_voxels": 3,
+        "fp_under_50_voxels": 4,
+        "fp_under_100_voxels": 4,
+        "fp_cases": 1,
+        "fp_mean_prob_median": 0.538,
+        "tp_mean_prob_median": 0.641
+      },
+      "TC": {
+        "false_positives": 0,
+        "true_components": 2,
+        "fp_voxels_q25_median_q75": [],
+        "tp_voxels_q25_median_q75": [
+          36528,
+          40497,
+          44465
+        ],
+        "fp_under_10_voxels": 0,
+        "fp_under_20_voxels": 0,
+        "fp_under_50_voxels": 0,
+        "fp_under_100_voxels": 0,
+        "fp_cases": 0,
+        "fp_mean_prob_median": null,
+        "tp_mean_prob_median": 0.962
+      },
+      "ET": {
+        "false_positives": 0,
+        "true_components": 2,
+        "fp_voxels_q25_median_q75": [],
+        "tp_voxels_q25_median_q75": [
+          22628,
+          23211,
+          23793
+        ],
+        "fp_under_10_voxels": 0,
+        "fp_under_20_voxels": 0,
+        "fp_under_50_voxels": 0,
+        "fp_under_100_voxels": 0,
+        "fp_cases": 0,
+        "fp_mean_prob_median": null,
+        "tp_mean_prob_median": 0.897
+      },
+      "size_filter_ET": {
+        "validation_curve": [
+          {
+            "threshold": 0,
+            "lw_dice_ET": 0.8895,
+            "dice_ET": 0.8896,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 10,
+            "lw_dice_ET": 0.8895,
+            "dice_ET": 0.8896,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 20,
+            "lw_dice_ET": 0.8896,
+            "dice_ET": 0.8895,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 50,
+            "lw_dice_ET": 0.8896,
+            "dice_ET": 0.8895,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 100,
+            "lw_dice_ET": 0.8896,
+            "dice_ET": 0.8895,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 200,
+            "lw_dice_ET": 0.8896,
+            "dice_ET": 0.8895,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 500,
+            "lw_dice_ET": 0.8896,
+            "dice_ET": 0.8895,
+            "fp_lesions_ET": 0.0
+          }
+        ],
+        "chosen_threshold_voxels": 20,
+        "test_cases": 2,
+        "test_lw_dice_ET_before_after": [
+          0.8602,
+          0.8602
+        ],
+        "test_lw_dice_ET_change": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "test_dice_ET_change": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "test_fp_lesions_ET_before_after": [
+          0,
+          0
+        ],
+        "test_missed_ET_before_after": [
+          0,
+          0
+        ]
+      }
+    },
+    "unet": {
+      "WT": {
+        "false_positives": 1,
+        "true_components": 4,
+        "fp_voxels_q25_median_q75": [
+          159,
+          159,
+          159
+        ],
+        "tp_voxels_q25_median_q75": [
+          1299,
+          60686,
+          121765
+        ],
+        "fp_under_10_voxels": 0,
+        "fp_under_20_voxels": 0,
+        "fp_under_50_voxels": 0,
+        "fp_under_100_voxels": 0,
+        "fp_cases": 1,
+        "fp_mean_prob_median": 0.57,
+        "tp_mean_prob_median": 0.843
+      },
+      "TC": {
+        "false_positives": 0,
+        "true_components": 2,
+        "fp_voxels_q25_median_q75": [],
+        "tp_voxels_q25_median_q75": [
+          35825,
+          40084,
+          44343
+        ],
+        "fp_under_10_voxels": 0,
+        "fp_under_20_voxels": 0,
+        "fp_under_50_voxels": 0,
+        "fp_under_100_voxels": 0,
+        "fp_cases": 0,
+        "fp_mean_prob_median": null,
+        "tp_mean_prob_median": 0.965
+      },
+      "ET": {
+        "false_positives": 0,
+        "true_components": 2,
+        "fp_voxels_q25_median_q75": [],
+        "tp_voxels_q25_median_q75": [
+          22375,
+          23290,
+          24205
+        ],
+        "fp_under_10_voxels": 0,
+        "fp_under_20_voxels": 0,
+        "fp_under_50_voxels": 0,
+        "fp_under_100_voxels": 0,
+        "fp_cases": 0,
+        "fp_mean_prob_median": null,
+        "tp_mean_prob_median": 0.903
+      },
+      "size_filter_ET": {
+        "validation_curve": [
+          {
+            "threshold": 0,
+            "lw_dice_ET": 0.9017,
+            "dice_ET": 0.9018,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 10,
+            "lw_dice_ET": 0.9018,
+            "dice_ET": 0.9017,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 20,
+            "lw_dice_ET": 0.9018,
+            "dice_ET": 0.9017,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 50,
+            "lw_dice_ET": 0.9018,
+            "dice_ET": 0.9017,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 100,
+            "lw_dice_ET": 0.9018,
+            "dice_ET": 0.9017,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 200,
+            "lw_dice_ET": 0.9018,
+            "dice_ET": 0.9017,
+            "fp_lesions_ET": 0.0
+          },
+          {
+            "threshold": 500,
+            "lw_dice_ET": 0.9018,
+            "dice_ET": 0.9017,
+            "fp_lesions_ET": 0.0
+          }
+        ],
+        "chosen_threshold_voxels": 10,
+        "test_cases": 2,
+        "test_lw_dice_ET_before_after": [
+          0.869,
+          0.869
+        ],
+        "test_lw_dice_ET_change": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "test_dice_ET_change": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "test_fp_lesions_ET_before_after": [
+          0,
+          0
+        ],
+        "test_missed_ET_before_after": [
+          0,
+          0
+        ]
+      }
+    }
+  }
+}
+
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796514025.457338     127 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+unet 20/373
+unet 40/373
+unet 60/373
+unet 80/373
+unet 100/373
+unet 120/373
+unet 140/373
+unet 160/373
+unet 180/373
+unet 200/373
+unet 220/373
+unet 240/373
+unet 260/373
+unet 280/373
+unet 300/373
+unet 320/373
+unet 340/373
+unet 360/373
+swinunetr 20/373
+swinunetr 40/373
+swinunetr 60/373
+swinunetr 80/373
+swinunetr 100/373
+swinunetr 120/373
+swinunetr 140/373
+swinunetr 160/373
+swinunetr 180/373
+swinunetr 200/373
+swinunetr 220/373
+swinunetr 240/373
+swinunetr 260/373
+swinunetr 280/373
+swinunetr 300/373
+swinunetr 320/373
+swinunetr 340/373
+swinunetr 360/373
+{
+  "thresholds": [
+    0,
+    10,
+    20,
+    50,
+    100,
+    200,
+    500
+  ],
+  "models": {
+    "swinunetr": {
+      "WT": {
+        "false_positives": 181,
+        "true_components": 416,
+        "fp_voxels_q25_median_q75": [
+          4,
+          19,
+          85
+        ],
+        "tp_voxels_q25_median_q75": [
+          214,
+          42108,
+          97004
+        ],
+        "fp_under_10_voxels": 64,
+        "fp_under_20_voxels": 91,
+        "fp_under_50_voxels": 122,
+        "fp_under_100_voxels": 140,
+        "fp_cases": 84,
+        "fp_mean_prob_median": 0.559,
+        "tp_mean_prob_median": 0.947
+      },
+      "TC": {
+        "false_positives": 44,
+        "true_components": 348,
+        "fp_voxels_q25_median_q75": [
+          3,
+          10,
+          41
+        ],
+        "tp_voxels_q25_median_q75": [
+          1329,
+          16415,
+          40908
+        ],
+        "fp_under_10_voxels": 21,
+        "fp_under_20_voxels": 26,
+        "fp_under_50_voxels": 34,
+        "fp_under_100_voxels": 35,
+        "fp_cases": 31,
+        "fp_mean_prob_median": 0.554,
+        "tp_mean_prob_median": 0.943
+      },
+      "ET": {
+        "false_positives": 228,
+        "true_components": 496,
+        "fp_voxels_q25_median_q75": [
+          2,
+          9,
+          32
+        ],
+        "tp_voxels_q25_median_q75": [
+          19,
+          1431,
+          17320
+        ],
+        "fp_under_10_voxels": 117,
+        "fp_under_20_voxels": 149,
+        "fp_under_50_voxels": 183,
+        "fp_under_100_voxels": 200,
+        "fp_cases": 50,
+        "fp_mean_prob_median": 0.607,
+        "tp_mean_prob_median": 0.864
+      },
+      "size_filter_ET": {
+        "validation_curve": [
+          {
+            "threshold": 0,
+            "lw_dice_ET": 0.7274,
+            "dice_ET": 0.8353,
+            "fp_lesions_ET": 0.7355
+          },
+          {
+            "threshold": 10,
+            "lw_dice_ET": 0.7484,
+            "dice_ET": 0.8353,
+            "fp_lesions_ET": 0.3388
+          },
+          {
+            "threshold": 20,
+            "lw_dice_ET": 0.7572,
+            "dice_ET": 0.8356,
+            "fp_lesions_ET": 0.2231
+          },
+          {
+            "threshold": 50,
+            "lw_dice_ET": 0.7593,
+            "dice_ET": 0.8355,
+            "fp_lesions_ET": 0.1322
+          },
+          {
+            "threshold": 100,
+            "lw_dice_ET": 0.7529,
+            "dice_ET": 0.8329,
+            "fp_lesions_ET": 0.0992
+          },
+          {
+            "threshold": 200,
+            "lw_dice_ET": 0.7485,
+            "dice_ET": 0.8327,
+            "fp_lesions_ET": 0.0909
+          },
+          {
+            "threshold": 500,
+            "lw_dice_ET": 0.7499,
+            "dice_ET": 0.832,
+            "fp_lesions_ET": 0.0331
+          }
+        ],
+        "chosen_threshold_voxels": 50,
+        "test_cases": 252,
+        "test_lw_dice_ET_before_after": [
+          0.7148,
+          0.7586
+        ],
+        "test_lw_dice_ET_change": [
+          0.0438,
+          0.028,
+          0.0591
+        ],
+        "test_dice_ET_change": [
+          -0.0001,
+          -0.0005,
+          0.0004
+        ],
+        "test_fp_lesions_ET_before_after": [
+          228,
+          45
+        ],
+        "test_missed_ET_before_after": [
+          23,
+          29
+        ]
+      }
+    },
+    "unet": {
+      "WT": {
+        "false_positives": 159,
+        "true_components": 425,
+        "fp_voxels_q25_median_q75": [
+          4,
+          19,
+          88
+        ],
+        "tp_voxels_q25_median_q75": [
+          144,
+          40424,
+          95852
+        ],
+        "fp_under_10_voxels": 62,
+        "fp_under_20_voxels": 80,
+        "fp_under_50_voxels": 103,
+        "fp_under_100_voxels": 124,
+        "fp_cases": 74,
+        "fp_mean_prob_median": 0.564,
+        "tp_mean_prob_median": 0.948
+      },
+      "TC": {
+        "false_positives": 34,
+        "true_components": 358,
+        "fp_voxels_q25_median_q75": [
+          5,
+          16,
+          175
+        ],
+        "tp_voxels_q25_median_q75": [
+          717,
+          15929,
+          39032
+        ],
+        "fp_under_10_voxels": 14,
+        "fp_under_20_voxels": 19,
+        "fp_under_50_voxels": 21,
+        "fp_under_100_voxels": 23,
+        "fp_cases": 25,
+        "fp_mean_prob_median": 0.598,
+        "tp_mean_prob_median": 0.943
+      },
+      "ET": {
+        "false_positives": 129,
+        "true_components": 512,
+        "fp_voxels_q25_median_q75": [
+          3,
+          13,
+          54
+        ],
+        "tp_voxels_q25_median_q75": [
+          10,
+          994,
+          16635
+        ],
+        "fp_under_10_voxels": 59,
+        "fp_under_20_voxels": 78,
+        "fp_under_50_voxels": 95,
+        "fp_under_100_voxels": 108,
+        "fp_cases": 42,
+        "fp_mean_prob_median": 0.607,
+        "tp_mean_prob_median": 0.861
+      },
+      "size_filter_ET": {
+        "validation_curve": [
+          {
+            "threshold": 0,
+            "lw_dice_ET": 0.7291,
+            "dice_ET": 0.8376,
+            "fp_lesions_ET": 0.562
+          },
+          {
+            "threshold": 10,
+            "lw_dice_ET": 0.7449,
+            "dice_ET": 0.8368,
+            "fp_lesions_ET": 0.2893
+          },
+          {
+            "threshold": 20,
+            "lw_dice_ET": 0.7579,
+            "dice_ET": 0.844,
+            "fp_lesions_ET": 0.2149
+          },
+          {
+            "threshold": 50,
+            "lw_dice_ET": 0.7716,
+            "dice_ET": 0.8441,
+            "fp_lesions_ET": 0.1157
+          },
+          {
+            "threshold": 100,
+            "lw_dice_ET": 0.767,
+            "dice_ET": 0.8367,
+            "fp_lesions_ET": 0.0744
+          },
+          {
+            "threshold": 200,
+            "lw_dice_ET": 0.7595,
+            "dice_ET": 0.8364,
+            "fp_lesions_ET": 0.0579
+          },
+          {
+            "threshold": 500,
+            "lw_dice_ET": 0.7481,
+            "dice_ET": 0.8262,
+            "fp_lesions_ET": 0.0331
+          }
+        ],
+        "chosen_threshold_voxels": 50,
+        "test_cases": 252,
+        "test_lw_dice_ET_before_after": [
+          0.7321,
+          0.7691
+        ],
+        "test_lw_dice_ET_change": [
+          0.037,
+          0.0202,
+          0.0533
+        ],
+        "test_dice_ET_change": [
+          0.0036,
+          -0.0007,
+          0.0133
+        ],
+        "test_fp_lesions_ET_before_after": [
+          129,
+          34
+        ],
+        "test_missed_ET_before_after": [
+          21,
+          29
+        ]
+      }
+    }
+  }
+}
+swinunetr: ET false positives 228 in 50 cases; size (voxels) q25/median/q75 [2, 9, 32] vs true lesions [19, 1431, 17320]; under 10/20/50/100 voxels: 117/149/183/200
+   size filter T=50: lesion-wise ET Dice [0.7148, 0.7586] (change, 95% CI [0.0438, 0.028, 0.0591]), voxel ET Dice change [-0.0001, -0.0005, 0.0004], FP [228, 45], missed [23, 29]
+unet: ET false positives 129 in 42 cases; size (voxels) q25/median/q75 [3, 13, 54] vs true lesions [10, 994, 16635]; under 10/20/50/100 voxels: 59/78/95/108
+   size filter T=50: lesion-wise ET Dice [0.7321, 0.7691] (change, 95% CI [0.037, 0.0202, 0.0533]), voxel ET Dice change [0.0036, -0.0007, 0.0133], FP [129, 34], missed [21, 29]

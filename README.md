@@ -30,6 +30,33 @@ What makes the comparison trustworthy:
 - **Lesion-wise: U-Net ahead without TTA** (ET −0.017 for SwinUNETR, 95% CI −0.035 to −0.0001), driven by SwinUNETR's extra false-positive components, present in every seed.
 - **TTA helps only SwinUNETR** (lesion-wise +0.014 to +0.022) and closes the gap; the U-Net is unchanged by TTA and is cheaper to train (126 vs 218 min) and run.
 
+### v0.4: how big are the false-positive lesions, and does a size filter help?
+
+The lesion-wise gap comes from false-positive enhancing-tumour (ET) components. Notebook 07 measures every predicted
+component and tests a minimum-size filter whose threshold is chosen on the validation cases only (T = 50 voxels for
+both models), then applied once to the 252 test cases.
+
+| Model | False-positive ET lesions (cases) | Size of false positives, voxels (q25 / median / q75) | Size of true lesions | False positives under 10 / 20 / 50 / 100 voxels |
+|---|---|---|---|---|
+| U-Net | 129 (42) | 3 / 13 / 54 | 10 / 994 / 16,635 | 59 / 78 / 95 / 108 |
+| SwinUNETR | 228 (50) | 2 / 9 / 32 | 19 / 1,431 / 17,320 | 117 / 149 / 183 / 200 |
+
+| Size filter, T = 50 voxels | Lesion-wise ET Dice, before → after (change, 95% CI) | Voxel ET Dice change (95% CI) | False positives | Missed ET lesions |
+|---|---|---|---|---|
+| U-Net | 0.732 → 0.769 (+0.037, 0.020 to 0.053) | +0.004 (−0.001 to +0.013) | 129 → 34 | 21 → 29 |
+| SwinUNETR | 0.715 → 0.759 (+0.044, 0.028 to 0.059) | −0.000 (−0.001 to +0.000) | 228 → 45 | 23 → 29 |
+
+- **The false positives are tiny.** Their median size is 9-13 voxels against about 1,000-1,400 for real lesions, and
+  about 80% of SwinUNETR's are under 50 voxels.
+- **A size filter chosen on validation removes 74-80% of them** and raises lesion-wise ET Dice by about four points for
+  both models, with no change in voxel Dice.
+- **It has a price:** six to eight more small true lesions are missed. For tracking small enhancing lesions over time,
+  that trade-off has to be set by clinicians, not by the metric.
+- After filtering, the two architectures are close again on lesion-wise Dice (0.769 against 0.759): most of
+  SwinUNETR's lesion-wise deficit was removable post-processing noise, not missed tumour.
+
+Raw notebook output: `results/kaggle-2026-12-06-fpsize/notebook_output.txt`.
+
 Per-case scores: `results/analysis_per_case.csv`. Every number and figure in the paper: `python scripts/paper_stats.py`.
 The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not the official container.
 
