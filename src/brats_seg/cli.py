@@ -15,7 +15,7 @@ def main(argv=None):
     pr.add_argument("--size", type=int, default=128); pr.add_argument("--workers", type=int, default=4)
     pr.add_argument("--limit", type=int, default=None)
     t = sub.add_parser("train"); t.add_argument("--data", required=True); t.add_argument("--out", required=True)
-    t.add_argument("--model", choices=["unet", "swinunetr"], required=True); t.add_argument("--seeds", default="0")
+    t.add_argument("--model", choices=["unet", "swinunetr", "unet_md", "swinunetr_md"], required=True); t.add_argument("--seeds", default="0")
     t.add_argument("--epochs", type=int, default=100); t.add_argument("--batch-size", type=int, default=2)
     t.add_argument("--val-every", type=int, default=5); t.add_argument("--limit-steps", type=int, default=0)
     t.add_argument("--max-val-cases", type=int, default=0)
@@ -30,6 +30,7 @@ def main(argv=None):
     fs.add_argument("--out", required=True); fs.add_argument("--limit", type=int, default=0)
     ms = sub.add_parser("missing"); ms.add_argument("--data", required=True); ms.add_argument("--runs", required=True)
     ms.add_argument("--out", required=True); ms.add_argument("--limit", type=int, default=0)
+    ms.add_argument("--names", default="unet,swinunetr"); ms.add_argument("--seeds", default="0,1,2")
     args = p.parse_args(argv)
 
     if args.cmd == "download":
@@ -68,7 +69,8 @@ def main(argv=None):
         print(json.dumps(sum_fp(args.out), indent=2))
     elif args.cmd == "missing":
         from .missing import markdown, run as run_missing, summarise
-        csv = run_missing(args.data, args.runs, args.out, limit=args.limit)
+        csv = run_missing(args.data, args.runs, args.out, names=tuple(args.names.split(",")),
+                          seeds=tuple(int(x) for x in args.seeds.split(",")), limit=args.limit)
         s_ = summarise(csv)
         (Path(args.out) / "missing_sequence_summary.json").write_text(json.dumps(s_, indent=2))
         (Path(args.out) / "missing_sequence_summary.md").write_text(markdown(s_))

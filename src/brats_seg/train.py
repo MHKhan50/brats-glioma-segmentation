@@ -14,11 +14,16 @@ from .regions import labels_to_regions
 MODELS = {
     "unet": {"lr": 1e-3},
     "swinunetr": {"lr": 2e-4},
+    # "_md": the same network trained with modality dropout (v0.6)
+    "unet_md": {"lr": 1e-3},
+    "swinunetr_md": {"lr": 2e-4},
 }
+MODALITY_DROPOUT = 0.5  # share of training crops in which one random sequence is replaced by 0 (the brain mean)
 
 
 def build_model(name: str):
     from monai.networks.nets import DynUNet, SwinUNETR
+    name = name[:-3] if name.endswith("_md") else name
     if name == "unet":
         kernels = [[3, 3, 3]] * 6
         strides = [[1, 1, 1]] + [[2, 2, 2]] * 5
@@ -37,8 +42,9 @@ def build_model(name: str):
 class CaseDataset:
     """Reads the preprocessed uint8 arrays; random 96^3 crops, flips and intensity jitter for training."""
 
-    def __init__(self, files, train: bool, crop: int = 96, seed: int = 0):
+    def __init__(self, files, train: bool, crop: int = 96, seed: int = 0, modality_dropout: float = 0.0):
         self.files, self.train, self.crop = list(files), train, crop
+        self.modality_dropout = modality_dropout
         self.rng = np.random.default_rng(seed)
 
     def __len__(self):
@@ -64,6 +70,8 @@ class CaseDataset:
                 if rng.random() < 0.5:
                     img, reg = np.flip(img, ax), np.flip(reg, ax)
             img = img * rng.uniform(0.9, 1.1, (4, 1, 1, 1)) + rng.uniform(-0.1, 0.1, (4, 1, 1, 1))
+            if self.modality_dropout and rng.random() < self.modality_dropout:
+                img = np.array(img, copy=True); img[rng.integers(4)] = 0.0
         return torch.from_numpy(np.ascontiguousarray(img, dtype=np.float32)), \
             torch.from_numpy(np.ascontiguousarray(reg, dtype=np.float32))
 
@@ -93,7 +101,8 @@ def train_one(name: str, data_dir: str, out_dir: str, seed: int = 0, epochs: int
     model = build_model(name).to(dev)
     if torch.cuda.device_count() > 1:
         model = torch.nn.DataParallel(model)
-    loader = torch.utils.data.DataLoader(CaseDataset(files["train"], True, seed=seed), batch_size=batch_size,
+    loader = torch.utils.data.DataLoader(CaseDataset(files["train"], True, seed=seed,
+                                                     modality_dropout=MODALITY_DROPOUT if name.endswith("_md") else 0.0), batch_size=batch_size,
                                          shuffle=True, num_workers=2, pin_memory=True, drop_last=True)
     val_set = CaseDataset(files["val"][:max_val_cases] if max_val_cases else files["val"], False)
     dice_loss = DiceLoss(sigmoid=True, smooth_nr=1e-5, smooth_dr=1e-5)

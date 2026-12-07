@@ -23,3 +23,14 @@ def test_summary(tmp_path):
     s = summarise(str(p))["unet"]
     assert s["no_t1c"]["dice_ET_change"][0] == -0.4 and s["no_t2w"]["dice_ET_change"][0] == 0.0
     assert "no_t1c" in markdown({"unet": s})
+
+
+def test_modality_dropout_zeroes_one_channel(tmp_path):
+    import numpy as np
+    from brats_seg.train import CaseDataset, build_model
+    arr = np.zeros((5, 128, 128, 128), np.uint8); arr[:4] = 200; arr[4, 60:70, 60:70, 60:70] = 1
+    f = tmp_path / "c.npy"; np.save(f, arr)
+    ds = CaseDataset([str(f)] * 40, True, seed=0, modality_dropout=1.0)
+    zeros = [int((abs(ds[i][0].numpy().reshape(4, -1)).max(1) == 0).sum()) for i in range(5)]
+    assert all(z == 1 for z in zeros)
+    assert type(build_model("unet_md")).__name__ == type(build_model("unet")).__name__
