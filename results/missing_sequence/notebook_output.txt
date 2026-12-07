@@ -1,0 +1,94 @@
+----
+ERROR: pip's dependency resolver does not currently take into account all the packages that are installed. This behaviour is the source of the following dependency conflicts.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.46.1 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.46.1 which is incompatible.
+
+----
+5edf90f Kaggle Notebook | BraTS-GLI Missing Sequence Robustness (GPU) | Version 2
+
+...................                                                      [100%]
+19 passed in 2.32s
+
+----
+restored swinunetr_s0_best.pt
+restored swinunetr_s1_best.pt
+restored swinunetr_s2_best.pt
+restored unet_s0_best.pt
+restored unet_s1_best.pt
+restored unet_s2_best.pt
+restored swinunetr_s0_meta.json
+restored swinunetr_s1_meta.json
+restored swinunetr_s2_meta.json
+restored unet_s0_meta.json
+restored unet_s1_meta.json
+restored unet_s2_meta.json
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796598036.375512     107 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+| Model | Input | Dice WT | Dice TC | Dice ET | Lesion-wise ET Dice | Change in ET Dice [95% CI] |
+|---|---|---|---|---|---|---|
+| swinunetr | full | 0.882 | 0.940 | 0.860 | 0.860 |  |
+| swinunetr | no_t1n | 0.896 | 0.934 | 0.858 | 0.635 | -0.002 [-0.010, +0.005] |
+| swinunetr | no_t1c | 0.867 | 0.396 | 0.008 | 0.008 | -0.853 [-0.885, -0.819] |
+| swinunetr | no_t2w | 0.874 | 0.926 | 0.847 | 0.629 | -0.013 [-0.026, +0.001] |
+| swinunetr | no_t2f | 0.647 | 0.930 | 0.844 | 0.844 | -0.017 [-0.020, -0.013] |
+| unet | full | 0.882 | 0.942 | 0.869 | 0.869 |  |
+| unet | no_t1n | 0.890 | 0.927 | 0.857 | 0.635 | -0.012 [-0.025, +0.001] |
+| unet | no_t1c | 0.879 | 0.482 | 0.000 | 0.000 | -0.869 [-0.912, -0.826] |
+| unet | no_t2w | 0.880 | 0.939 | 0.864 | 0.863 | -0.006 [-0.014, +0.003] |
+| unet | no_t2f | 0.513 | 0.929 | 0.846 | 0.846 | -0.023 [-0.032, -0.014] |
+
+
+----
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1796598126.586568     127 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+unet 20/252
+unet 40/252
+unet 60/252
+unet 80/252
+unet 100/252
+unet 120/252
+unet 140/252
+unet 160/252
+unet 180/252
+unet 200/252
+unet 220/252
+unet 240/252
+swinunetr 20/252
+swinunetr 40/252
+swinunetr 60/252
+swinunetr 80/252
+swinunetr 100/252
+swinunetr 120/252
+swinunetr 140/252
+swinunetr 160/252
+swinunetr 180/252
+swinunetr 200/252
+swinunetr 220/252
+swinunetr 240/252
+| Model | Input | Dice WT | Dice TC | Dice ET | Lesion-wise ET Dice | Change in ET Dice [95% CI] |
+|---|---|---|---|---|---|---|
+| swinunetr | full | 0.929 | 0.903 | 0.855 | 0.715 |  |
+| swinunetr | no_t1n | 0.905 | 0.877 | 0.829 | 0.662 | -0.026 [-0.037, -0.015] |
+| swinunetr | no_t1c | 0.893 | 0.233 | 0.045 | 0.038 | -0.810 [-0.832, -0.774] |
+| swinunetr | no_t2w | 0.912 | 0.881 | 0.841 | 0.679 | -0.014 [-0.020, -0.009] |
+| swinunetr | no_t2f | 0.641 | 0.810 | 0.780 | 0.629 | -0.075 [-0.097, -0.050] |
+| unet | full | 0.930 | 0.904 | 0.858 | 0.732 |  |
+| unet | no_t1n | 0.919 | 0.883 | 0.830 | 0.679 | -0.027 [-0.040, -0.018] |
+| unet | no_t1c | 0.888 | 0.252 | 0.024 | 0.027 | -0.834 [-0.866, -0.788] |
+| unet | no_t2w | 0.907 | 0.875 | 0.844 | 0.692 | -0.014 [-0.024, -0.001] |
+| unet | no_t2f | 0.580 | 0.811 | 0.784 | 0.644 | -0.074 [-0.089, -0.051] |
+
+| Model | Input | Dice WT | Dice TC | Dice ET | Lesion-wise ET Dice | Change in ET Dice [95% CI] |
+|---|---|---|---|---|---|---|
+| swinunetr | full | 0.929 | 0.903 | 0.855 | 0.715 |  |
+| swinunetr | no_t1n | 0.905 | 0.877 | 0.829 | 0.662 | -0.026 [-0.037, -0.015] |
+| swinunetr | no_t1c | 0.893 | 0.233 | 0.045 | 0.038 | -0.810 [-0.832, -0.774] |
+| swinunetr | no_t2w | 0.912 | 0.881 | 0.841 | 0.679 | -0.014 [-0.020, -0.009] |
+| swinunetr | no_t2f | 0.641 | 0.810 | 0.780 | 0.629 | -0.075 [-0.097, -0.050] |
+| unet | full | 0.930 | 0.904 | 0.858 | 0.732 |  |
+| unet | no_t1n | 0.919 | 0.883 | 0.830 | 0.679 | -0.027 [-0.040, -0.018] |
+| unet | no_t1c | 0.888 | 0.252 | 0.024 | 0.027 | -0.834 [-0.866, -0.788] |
+| unet | no_t2w | 0.907 | 0.875 | 0.844 | 0.692 | -0.014 [-0.024, -0.001] |
+| unet | no_t2f | 0.580 | 0.811 | 0.784 | 0.644 | -0.074 [-0.089, -0.051] |
+
+

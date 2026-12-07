@@ -57,6 +57,36 @@ both models), then applied once to the 252 test cases.
 
 Raw notebook output: `results/kaggle-2026-12-06-fpsize/notebook_output.txt`.
 
+### v0.5: what happens when one MRI sequence is missing?
+
+In clinics one of the four sequences is often missing or unusable. Notebook 08 runs the trained three-seed ensembles
+on the 252 test cases with each sequence in turn replaced by the brain mean (zero after z-scoring), with no
+retraining. The table below shows the U-Net; SwinUNETR follows the same pattern within 0.03.
+
+| Input to the U-Net | Dice WT | Dice TC | Dice ET | Lesion-wise ET Dice | Change in ET Dice [95% CI] |
+|---|---|---|---|---|---|
+| All four sequences | 0.930 | 0.904 | 0.858 | 0.732 | |
+| No T1 (native) | 0.919 | 0.883 | 0.830 | 0.679 | −0.027 [−0.040, −0.018] |
+| No T2 | 0.907 | 0.875 | 0.844 | 0.692 | −0.014 [−0.024, −0.001] |
+| No FLAIR | **0.580** | 0.811 | 0.784 | 0.644 | −0.074 [−0.089, −0.051] |
+| No T1 post-contrast | 0.888 | **0.252** | **0.024** | 0.027 | **−0.834** [−0.866, −0.788] |
+
+SwinUNETR without contrast: ET Dice 0.045 (−0.810); without FLAIR: WT Dice 0.641. The full table for both models is
+in `results/missing_sequence/notebook_output.txt`.
+
+- **Without the contrast scan, the enhancing tumour disappears.** Both models lose almost all of their ET Dice and
+  about two thirds of their tumour-core Dice. This is not a weakness of either network. Enhancement is defined by
+  contrast uptake, so no other sequence carries that information.
+- **Without FLAIR, the whole-tumour outline suffers.** WT Dice falls by about 0.3, because the oedema around the
+  tumour is seen mainly on FLAIR.
+- **Native T1 and T2 matter little.** Losing either costs 0.01-0.03 Dice in every region.
+- **The two architectures fail in the same way.** The transformer's larger receptive field does not help it recover a
+  missing sequence. A model meant for routine use without contrast would have to be trained with sequences dropped at
+  random (modality dropout) and validated on real non-contrast scans.
+
+The models were trained with all four sequences, so this measures robustness as deployed, not the best achievable
+with three sequences.
+
 Per-case scores: `results/analysis_per_case.csv`. Every number and figure in the paper: `python scripts/paper_stats.py`.
 The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not the official container.
 
@@ -94,7 +124,7 @@ brats-seg analyse --reports reports
 | 0.1 | Data pipeline, patient-level split, both models, native-space evaluation |
 | **0.2** | Three seeds per model, ensembles, lesion-wise metrics, flip TTA, cost, paper (this release) |
 | 0.3 | Robustness: missing sequences and other BraTS cohorts (meningioma, metastases, paediatric) |
-| 0.5 | Missing-sequence test of the trained models (`missing` command, notebook 08), in progress |
+| 0.5 | Missing-sequence test of the trained models (`missing` command, notebook 08): done, see v0.5 above |
 | 1.0 | Paper, released weights on Hugging Face and a browser viewer for MRI slices with the predicted regions |
 
 ## Licence
