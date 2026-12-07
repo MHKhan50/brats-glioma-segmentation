@@ -61,7 +61,7 @@ Raw notebook output: `results/kaggle-2026-12-06-fpsize/notebook_output.txt`.
 
 In clinics one of the four sequences is often missing or unusable. Notebook 08 runs the trained three-seed ensembles
 on the 252 test cases with each sequence in turn replaced by the brain mean (zero after z-scoring), with no
-retraining. The table below shows the U-Net; SwinUNETR follows the same pattern within 0.03.
+retraining. The table below shows the U-Net; SwinUNETR follows the same pattern.
 
 | Input to the U-Net | Dice WT | Dice TC | Dice ET | Lesion-wise ET Dice | Change in ET Dice [95% CI] |
 |---|---|---|---|---|---|
