@@ -87,6 +87,29 @@ in `results/missing_sequence/notebook_output.txt`.
 The models were trained with all four sequences, so this measures robustness as deployed, not the best achievable
 with three sequences.
 
+### v0.6: training with modality dropout fixes most of it
+
+The same 3D U-Net was retrained (three seeds, 60 epochs, identical settings) with **modality dropout**: in half of the
+training crops, one random sequence is replaced by the brain mean. It was then given the same missing-sequence test
+(notebook 09; `results/modality_dropout/`). The table shows the 252 test cases, three-seed ensemble; Dice, with v0.5
+(trained on all four sequences) → v0.6 (modality dropout).
+
+| Input | Dice WT | Dice TC | Dice ET | Lesion-wise ET Dice |
+|---|---|---|---|---|
+| All four sequences | 0.930 → 0.929 | 0.904 → 0.903 | 0.858 → 0.856 | 0.732 → 0.729 |
+| No T1 (native) | 0.919 → 0.926 | 0.883 → 0.891 | 0.830 → 0.847 | 0.679 → 0.715 |
+| No T2 | 0.907 → 0.918 | 0.875 → 0.896 | 0.844 → 0.853 | 0.692 → 0.721 |
+| No FLAIR | **0.580 → 0.866** | 0.811 → 0.883 | 0.784 → 0.843 | 0.644 → 0.699 |
+| No T1 post-contrast | 0.888 → 0.913 | **0.252 → 0.703** | **0.024 → 0.547** | 0.027 → 0.427 |
+
+- **Nothing is lost when all four sequences are present.** Every Dice is within 0.003 of the original model.
+- **Without FLAIR the model now works.** Whole-tumour Dice rises from 0.58 to 0.87.
+- **Without contrast it recovers about two thirds of the gap.** Enhancing-tumour Dice rises from 0.02 to 0.55, and
+  tumour core from 0.25 to 0.70. The gap that remains is the information that only contrast carries: enhancing tumour
+  is defined by contrast uptake.
+- **For deployment:** a model trained this way degrades gracefully instead of collapsing. Without contrast its
+  enhancing-tumour output is still much weaker and should be flagged as such.
+
 Per-case scores: `results/analysis_per_case.csv`. Every number and figure in the paper: `python scripts/paper_stats.py`.
 The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not the official container.
 
@@ -125,7 +148,7 @@ brats-seg analyse --reports reports
 | **0.2** | Three seeds per model, ensembles, lesion-wise metrics, flip TTA, cost, paper (this release) |
 | 0.3 | Robustness: missing sequences and other BraTS cohorts (meningioma, metastases, paediatric) |
 | 0.5 | Missing-sequence test of the trained models (`missing` command, notebook 08): done, see v0.5 above |
-| 0.6 | U-Net trained with modality dropout (`--model unet_md`, notebook 09), then the same missing-sequence test: in progress |
+| 0.6 | U-Net trained with modality dropout (`--model unet_md`, notebook 09), then the same missing-sequence test: done, see v0.6 above |
 | 1.0 | Paper, released weights on Hugging Face and a browser viewer for MRI slices with the predicted regions |
 
 ## Licence
