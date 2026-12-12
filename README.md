@@ -19,6 +19,8 @@ What makes the comparison trustworthy:
 
 ## Results (test set: 252 cases, 227 patients, seed ensembles)
 
+![Dice by model, the size filter, and missing sequences](figures/segmentation_results.png)
+
 | | Dice WT / TC / ET | Lesion-wise Dice WT / TC / ET | False-positive ET lesions | Seconds per case, one model |
 |---|---|---|---|---|
 | U-Net | 0.930 / 0.904 / 0.858 | 0.699 / 0.800 / 0.732 | 129 | 0.43 |
