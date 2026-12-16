@@ -239,7 +239,9 @@ metric BraTS now ranks by: without TTA, SwinUNETR leaves more small spurious com
 score charges each of them in full. A study that reports only voxel Dice would call this a tie; a study that
 reports only lesion-wise scores without TTA would call it a U-Net win; one that uses TTA for both would again see
 a tie. The inference protocol is therefore part of the architecture comparison and should be fixed and reported
-with it, in line with the call for more rigorous validation of new architectures \citep{isensee2024revisited}.
+with it, in line with the call for more rigorous validation of new architectures \citep{isensee2024revisited}. The same lesson, that the evaluation protocol can decide which model appears to win, holds for survival
+models compared across cohorts and splits~\citep{hussain2026cox} and for calibration and referral in fracture
+classification~\citep{hussain2026fracatlas}.
 
 Why would flips help SwinUNETR alone? A plausible reading, which we have not tested, is that its predictions are
 less stable at small scales: averaging mirrored predictions cancels components that appear in only some
