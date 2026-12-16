@@ -203,6 +203,24 @@ half of each model's false positives come from five cases.}
 \label{fig:fpconc}
 \end{figure}
 
+Figure~\ref{fig:case} shows one test case, chosen by a fixed rule rather than by eye: among cases where both models
+reach ET Dice of at least 0.80, the one where SwinUNETR has the most false-positive ET lesions more than the U-Net
+(at most eight). Both models outline the tumour well (voxel ET Dice 0.89 for the U-Net and 0.82 for SwinUNETR, WT
+Dice 0.93 for both), but SwinUNETR adds small enhancing components inside the necrotic core and at the tumour edge
+that touch no reference lesion: 8 false-positive ET lesions against 1 in the evaluation space, and lesion-wise ET
+Dice 0.22 against 0.59. Each such component costs as much as a missed lesion, so a few voxels decide the lesion-wise
+score of this case.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{fig_case.pdf}
+\caption{Test case BraTS-GLI-01505-000, three axial slices of the post-contrast T1 image in the $128^3$ model space:
+reference segmentation and the seed ensembles of the U-Net and SwinUNETR without TTA. Red outlines: predicted ET
+components that touch no reference lesion (dilated by three voxels). The case was selected by the rule in
+\code{src/brats\_seg/casefig.py}.}
+\label{fig:case}
+\end{figure}
+
 \paragraph{Test-time augmentation helps only SwinUNETR.} For SwinUNETR, eight-flip TTA raised lesion-wise Dice
 by $+0.022$ (95\% CI $+0.004$ to $+0.040$) for WT, $+0.016$ ($+0.003$ to $+0.030$) for TC and $+0.014$ ($+0.003$
 to $+0.026$) for ET, and lowered lesion-wise ET HD95 by 6.1\,mm ($-10.8$ to $-1.7$); voxel Dice rose by only

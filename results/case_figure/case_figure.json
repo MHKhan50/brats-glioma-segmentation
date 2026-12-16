@@ -1,0 +1,12 @@
+{
+ "case_id": "BraTS-GLI-01505-000",
+ "slices": [
+  80,
+  88,
+  95
+ ],
+ "false_positive_ET_components_model_space": {
+  "unet": 2,
+  "swinunetr": 12
+ }
+}
