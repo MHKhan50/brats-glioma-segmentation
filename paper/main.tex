@@ -185,7 +185,7 @@ lesions; the U-Net ensemble missed 21 and SwinUNETR 23, nearly the same, but Swi
 false-positive ET components against 129 for the U-Net, and 181 against 159 for WT. The excess appears in every
 seed: 235, 229 and 254 false-positive ET components for SwinUNETR seeds 0 to 2, against 157, 171 and 157 for the
 U-Net. The false positives are concentrated: about half of each model's ET false positives come from its five
-worst cases, and one SwinUNETR case alone has 45.
+worst cases, and one SwinUNETR case alone has 45. Figure~\ref{fig:fpconc} shows this concentration.
 
 \begin{figure}[t]
 \centering
@@ -193,6 +193,14 @@ worst cases, and one SwinUNETR case alone has 45.
 \caption{False-positive lesions (predicted components touching no dilated reference lesion), summed over the 252
 test cases, seed ensembles. Reference lesions: 381 WT, 337 TC, 360 ET.}
 \label{fig:fp}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.65\linewidth]{fig_fp_concentration.pdf}
+\caption{Cumulative share of false-positive ET lesions from the worst test cases, seed ensembles without TTA. About
+half of each model's false positives come from five cases.}
+\label{fig:fpconc}
 \end{figure}
 
 \paragraph{Test-time augmentation helps only SwinUNETR.} For SwinUNETR, eight-flip TTA raised lesion-wise Dice
@@ -204,7 +212,15 @@ WT, $-0.002$ ($-0.018$ to $+0.015$) for TC and $+0.001$ ($-0.015$ to $+0.018$) f
 wide to claim lesion-wise equivalence at $\pm0.01$, but the gap is gone. TTA did not remove most of SwinUNETR's
 false positives (228 to 208 for ET); it reduced the number of cases that have any (50 to 41, against 45 for the
 U-Net with TTA). Because the lesion-wise score is a per-case ratio, a few cases with many false positives weigh
-less than many cases with one, and that is where TTA acted.
+less than many cases with one, and that is where TTA acted. Figure~\ref{fig:fpseeds} gives the false-positive ET counts for every seed with and without TTA.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_fp_seeds.pdf}
+\caption{False-positive ET lesions summed over the 252 test cases for each seed and the seed ensemble, with and
+without eight-flip TTA.}
+\label{fig:fpseeds}
+\end{figure}
 
 \paragraph{Ensembling.} Averaging three seeds helped both models on the lesion-wise metric more than on voxel
 Dice. For the U-Net without TTA, lesion-wise WT Dice rose from a per-seed mean of $0.637\pm0.015$ to 0.699 for
