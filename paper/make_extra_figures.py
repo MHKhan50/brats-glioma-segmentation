@@ -13,7 +13,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 BLUE, YELLOW, RED, GREEN = "#1f5fbf", "#e3a800", "#d62728", "#5fa65a"
-plt.rcParams.update({"font.size": 8.5, "axes.spines.top": False, "axes.spines.right": False})
+plt.rcParams.update({"font.size": 9.5, "axes.spines.top": False, "axes.spines.right": False})
 D = pd.read_csv(HERE.parent / "results" / "analysis_per_case.csv", dtype={"seed": str})
 NAME = {"unet": "U-Net", "swinunetr": "SwinUNETR"}
 

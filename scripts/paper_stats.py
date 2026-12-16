@@ -101,10 +101,10 @@ def figures(out):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False})
+    plt.rcParams.update({"font.size": 9.5, "font.family": "serif", "axes.spines.top": False, "axes.spines.right": False})
 
     # Figure 1: paired differences with the equivalence band
-    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.3), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(6.6, 2.7), sharey=True)
     for ax, (k, title) in zip(axes, (("dice", "Voxel Dice"), ("lw_dice", "Lesion-wise Dice"))):
         ax.axvspan(-MARGIN, MARGIN, color=GREEN, alpha=0.18, lw=0)
         ax.axvline(0, color="0.4", lw=0.6)
@@ -117,14 +117,14 @@ def figures(out):
                 ax.plot(d["diff"], y, "o", color=col, ms=4, mec="white", mew=0.6,
                         label=lab if (j == 0 and k == "dice") else None)
         ax.set_yticks(range(3), REG)
-        ax.set_title(title, fontsize=8.5); ax.set_xlabel("SwinUNETR $-$ U-Net (ensembles)")
+        ax.set_title(title, fontsize=10); ax.set_xlabel("SwinUNETR $-$ U-Net (ensembles)")
         ax.grid(axis="x", color="0.9", lw=0.5)
     axes[0].invert_yaxis()  # shared y axis: invert once, WT on top
-    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2, fontsize=7)
+    fig.legend(*axes[0].get_legend_handles_labels(), frameon=False, loc="upper center", ncol=2, fontsize=9)
     fig.tight_layout(rect=(0, 0, 1, 0.9)); fig.savefig(ROOT / "paper" / "fig_differences.pdf"); plt.close(fig)
 
     # Figure 2: false-positive lesions per region, ensembles, without and with TTA
-    fig, ax = plt.subplots(figsize=(3.3, 2.3))
+    fig, ax = plt.subplots(figsize=(3.6, 2.7))
     x = np.arange(3); w = 0.2
     bars = (("unet", 0, BLUE, "U-Net"), ("unet", 1, GREEN, "U-Net + TTA"),
             ("swinunetr", 0, YELLOW, "SwinUNETR"), ("swinunetr", 1, RED, "SwinUNETR + TTA"))
@@ -132,7 +132,7 @@ def figures(out):
         v = [out[m][f"ens_tta{t}"][f"fp_lesions_{r}"] for r in REG]
         ax.bar(x + (i - 1.5) * w, v, w * 0.92, color=col, label=lab)
     ax.set_xticks(x, REG); ax.set_ylabel("False-positive lesions (252 cases)")
-    ax.legend(frameon=False, fontsize=6.5); ax.grid(axis="y", color="0.9", lw=0.5); ax.set_axisbelow(True)
+    ax.legend(frameon=False, fontsize=8.5); ax.grid(axis="y", color="0.9", lw=0.5); ax.set_axisbelow(True)
     fig.tight_layout(); fig.savefig(ROOT / "paper" / "fig_false_positives.pdf"); plt.close(fig)
 
 

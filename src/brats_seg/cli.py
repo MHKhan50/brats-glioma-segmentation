@@ -31,6 +31,9 @@ def main(argv=None):
     ms = sub.add_parser("missing"); ms.add_argument("--data", required=True); ms.add_argument("--runs", required=True)
     ms.add_argument("--out", required=True); ms.add_argument("--limit", type=int, default=0)
     ms.add_argument("--names", default="unet,swinunetr"); ms.add_argument("--seeds", default="0,1,2")
+    cf = sub.add_parser("casefigure"); cf.add_argument("--data", required=True); cf.add_argument("--runs", required=True)
+    cf.add_argument("--out", required=True); cf.add_argument("--per-case", default="results/analysis_per_case.csv")
+    cf.add_argument("--case", default="")
     args = p.parse_args(argv)
 
     if args.cmd == "download":
@@ -67,6 +70,9 @@ def main(argv=None):
         from .fpsize import run as run_fp, summarise as sum_fp
         run_fp(args.data, args.runs, args.out, limit=args.limit)
         print(json.dumps(sum_fp(args.out), indent=2))
+    elif args.cmd == "casefigure":
+        from .casefig import run as run_case
+        print(json.dumps(run_case(args.data, args.runs, args.out, args.per_case, args.case), indent=2))
     elif args.cmd == "missing":
         from .missing import markdown, run as run_missing, summarise
         csv = run_missing(args.data, args.runs, args.out, names=tuple(args.names.split(",")),

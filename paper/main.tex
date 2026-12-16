@@ -222,6 +222,15 @@ without eight-flip TTA.}
 \label{fig:fpseeds}
 \end{figure}
 
+\paragraph{A size filter narrows the gap but does not close it.} Most false-positive ET components are small: the
+median SwinUNETR false positive has 9 voxels and the median U-Net one 13, against about 1,000 to 1,400 voxels for
+correctly found lesions. As a sensitivity analysis we removed predicted ET components below a size threshold chosen
+on the validation cases (50 voxels for both models) and scored the test cases once (\code{notebooks/07\_brats\_fp\_size\_gpu.ipynb}). False positives fell from 228
+to 45 for SwinUNETR and from 129 to 34 for the U-Net, and lesion-wise ET Dice rose to 0.759 and 0.769 (gains of
+0.044 [0.028, 0.059] and 0.037 [0.020, 0.053]), while voxel Dice changed by less than 0.004. The lesion-wise gap
+between the models narrowed from 0.017 to 0.011 but kept its sign, so the conclusion does not depend on whether
+the metric code removes small predicted components.
+
 \paragraph{Ensembling.} Averaging three seeds helped both models on the lesion-wise metric more than on voxel
 Dice. For the U-Net without TTA, lesion-wise WT Dice rose from a per-seed mean of $0.637\pm0.015$ to 0.699 for
 the ensemble and ET from $0.719\pm0.009$ to 0.732; voxel ET Dice moved from 0.856 to 0.858. Seed ensembles are
@@ -257,9 +266,10 @@ And when two models are equivalent in accuracy, cost decides: here the U-Net is 
 \begin{itemize}
 \item \textbf{Lesion-wise metric re-implemented.} We did not run the official BraTS evaluation container. Our
   implementation follows the published definition (50-voxel minimum lesion, 3-voxel dilation for matching, Dice 0
-  and HD95 374 for misses and false positives) but does not size-filter predicted components; if the official
-  code removes small predicted components, absolute lesion-wise scores would be higher and the false-positive
-  counts lower for both models. The comparison between models uses the same code on the same predictions.
+  and HD95 374 for misses and false positives) but does not size-filter predicted components; the
+  sensitivity analysis above shows that removing small predicted components raises both models' lesion-wise
+  scores and narrows, but does not remove, the gap. The comparison between models uses the same code on the same
+  predictions.
 \item \textbf{Resolution and budget.} Images are resampled to $128^3$ inside the brain box, below native
   resolution, and training is 60 epochs on one GPU type. Absolute scores are below challenge-winning systems,
   which use larger budgets and ensembles \citep{ferreira2024faking}; the conclusions concern this matched
