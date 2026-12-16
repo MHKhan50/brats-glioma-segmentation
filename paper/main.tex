@@ -102,7 +102,7 @@ output three sigmoid channels (WT, TC, ET).
 
 \paragraph{Training.} Identical for both models except the learning rate: 60 epochs, batch size 4, random $96^3$
 crops (two thirds centred near tumour), random flips on all three axes and intensity scale and shift, Dice plus
-binary cross-entropy loss, AdamW (weight decay $10^{-5}$) with cosine decay, mixed precision, learning rate
+binary cross-entropy loss, AdamW \citep{loshchilov2019adamw} (weight decay $10^{-5}$) with cosine decay, mixed precision, learning rate
 $10^{-3}$ for the U-Net and $2\times10^{-4}$ for SwinUNETR. The checkpoint with the best validation mean Dice
 (checked every five epochs) is kept. Each model was trained with seeds 0, 1 and 2 on Kaggle NVIDIA T4 GPUs.
 
@@ -120,7 +120,7 @@ it; a missed lesion and each unmatched predicted component score Dice 0 and HD95
 over lesions divided by the number of reference lesions plus false positives. Predicted components are not
 size-filtered.
 
-\paragraph{Statistics.} All intervals are percentile bootstraps over patients (10,000 resamples), so the
+\paragraph{Statistics.} All intervals are percentile bootstraps \citep{efron1993bootstrap} over patients (10,000 resamples), so the
 timepoints of one patient stay together. Model differences are SwinUNETR minus U-Net on the seed ensembles,
 paired by case. We call the models equivalent on a metric when the 90\% interval of the difference lies inside
 $\pm0.01$ Dice, i.e.\ two one-sided tests at $\alpha=0.05$ \citep{schuirmann1987tost}. The margin is deliberately
