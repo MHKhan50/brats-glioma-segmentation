@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 — 2026-12-16
+
+- Size of false-positive lesions and a component-size filter (`fpsize.py`, `notebooks/07_brats_fp_size_gpu.ipynb`;
+  run log in `results/kaggle-2026-12-06-fpsize/`): with a 50-voxel filter chosen on validation the lesion-wise ET gap
+  narrows from 0.017 to 0.011 but keeps its sign.
+- Missing-sequence and modality-dropout experiments (`missing.py`, notebooks 08 and 09).
+- Example test case (`casefig.py`, `brats-seg casefigure`, `notebooks/10_brats_case_figure_gpu.ipynb`; results in
+  `results/case_figure/`), chosen by a fixed rule from the per-case results.
+- Paper: false positives per seed and their concentration in the worst cases, size-filter sensitivity analysis,
+  example case figure, larger figure fonts, references for the optimiser and the bootstrap, cross-references.
+
 ## 0.2.0 — 2026-12-01
 
 - Paper (`paper/`): voxel vs lesion-wise comparison, equivalence tests, TTA effect, cost.
