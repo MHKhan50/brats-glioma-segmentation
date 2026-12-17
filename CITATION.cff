@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Brain-tumour segmentation on BraTS-GLI: 3D U-Net vs SwinUNETR"
-version: 0.3.0
-date-released: 2026-12-16
+version: 0.3.1
+date-released: 2026-12-17
 license: MIT
 doi: 10.5281/zenodo.24713525
 repository-code: "https://github.com/MHKhan50/brats-glioma-segmentation"

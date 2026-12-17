@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-17
+
+- Paired U-Net minus SwinUNETR lesion-wise ET Dice before and after the size filter (`between_models` in `fpsize.py`):
+  +0.017 [0.001, 0.032] before, +0.011 [-0.003, 0.025] after, so the gap is no longer statistically clear after the
+  filter. Per-case scores and components added to `results/kaggle-2026-12-06-fpsize/`.
+- Paper: size-filter wording, missed lesions after the filter (23 to 29, 21 to 29), updated post-processing
+  limitation, case-figure counts in both spaces and the case's TC Dice.
+- CI: matplotlib in the dev extra; the torch-only test is skipped without the training extra.
+
 ## 0.3.0 — 2026-12-16
 
 - Size of false-positive lesions and a component-size filter (`fpsize.py`, `notebooks/07_brats_fp_size_gpu.ipynb`;
