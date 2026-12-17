@@ -42,7 +42,9 @@ The BraTS 2023 lesion-wise metric, which charges every spurious connected compon
 lesions against 129 for the U-Net, and its lesion-wise enhancing-tumour Dice was 0.017 lower (95\% CI
 $-0.035$ to $-0.0001$). The excess was present in every seed. Averaging over the eight axis flips at test time
 raised SwinUNETR's lesion-wise Dice by 0.014 to 0.022 in all three regions and left the U-Net unchanged, after
-which the lesion-wise difference was $+0.001$ ($-0.015$ to $+0.018$). SwinUNETR was also 2.3 times slower per
+which the lesion-wise difference was $+0.001$ ($-0.015$ to $+0.018$). Removing predicted components under 50 voxels, a
+threshold chosen on validation cases, also closed the gap without test-time augmentation: the lesion-wise
+enhancing-tumour difference fell to 0.011 ($-0.003$ to $+0.025$), no longer statistically clear. SwinUNETR was also 2.3 times slower per
 forward pass and 1.7 times slower to train. Which architecture ``wins'' therefore depends on the metric and on the
 inference protocol, and a comparison that reports only one of them can reach the wrong conclusion. Code, per-case
 scores and the analysis script are public; the images are not redistributed.
@@ -294,7 +296,7 @@ And when two models are equivalent in accuracy, cost decides: here the U-Net is 
   implementation follows the published definition (50-voxel minimum lesion, 3-voxel dilation for matching, Dice 0
   and HD95 374 for misses and false positives) but does not size-filter predicted components; the
   sensitivity analysis above shows that removing small predicted components raises both models' lesion-wise
-  scores and narrows, but does not remove, the gap. The comparison between models uses the same code on the same
+  scores and narrows the gap to a difference that is no longer statistically clear. The comparison between models uses the same code on the same
   predictions.
 \item \textbf{Resolution and budget.} Images are resampled to $128^3$ inside the brain box, below native
   resolution, and training is 60 epochs on one GPU type. Absolute scores are below challenge-winning systems,
