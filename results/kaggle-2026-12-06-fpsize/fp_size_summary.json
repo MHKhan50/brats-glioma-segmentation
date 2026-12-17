@@ -1,0 +1,295 @@
+{
+  "thresholds": [
+    0,
+    10,
+    20,
+    50,
+    100,
+    200,
+    500
+  ],
+  "models": {
+    "swinunetr": {
+      "WT": {
+        "false_positives": 181,
+        "true_components": 416,
+        "fp_voxels_q25_median_q75": [
+          4,
+          19,
+          85
+        ],
+        "tp_voxels_q25_median_q75": [
+          214,
+          42108,
+          97004
+        ],
+        "fp_under_10_voxels": 64,
+        "fp_under_20_voxels": 91,
+        "fp_under_50_voxels": 122,
+        "fp_under_100_voxels": 140,
+        "fp_cases": 84,
+        "fp_mean_prob_median": 0.559,
+        "tp_mean_prob_median": 0.947
+      },
+      "TC": {
+        "false_positives": 44,
+        "true_components": 348,
+        "fp_voxels_q25_median_q75": [
+          3,
+          10,
+          41
+        ],
+        "tp_voxels_q25_median_q75": [
+          1329,
+          16415,
+          40908
+        ],
+        "fp_under_10_voxels": 21,
+        "fp_under_20_voxels": 26,
+        "fp_under_50_voxels": 34,
+        "fp_under_100_voxels": 35,
+        "fp_cases": 31,
+        "fp_mean_prob_median": 0.554,
+        "tp_mean_prob_median": 0.943
+      },
+      "ET": {
+        "false_positives": 228,
+        "true_components": 496,
+        "fp_voxels_q25_median_q75": [
+          2,
+          9,
+          32
+        ],
+        "tp_voxels_q25_median_q75": [
+          19,
+          1431,
+          17320
+        ],
+        "fp_under_10_voxels": 117,
+        "fp_under_20_voxels": 149,
+        "fp_under_50_voxels": 183,
+        "fp_under_100_voxels": 200,
+        "fp_cases": 50,
+        "fp_mean_prob_median": 0.607,
+        "tp_mean_prob_median": 0.864
+      },
+      "size_filter_ET": {
+        "validation_curve": [
+          {
+            "threshold": 0,
+            "lw_dice_ET": 0.7274,
+            "dice_ET": 0.8353,
+            "fp_lesions_ET": 0.7355
+          },
+          {
+            "threshold": 10,
+            "lw_dice_ET": 0.7484,
+            "dice_ET": 0.8353,
+            "fp_lesions_ET": 0.3388
+          },
+          {
+            "threshold": 20,
+            "lw_dice_ET": 0.7572,
+            "dice_ET": 0.8356,
+            "fp_lesions_ET": 0.2231
+          },
+          {
+            "threshold": 50,
+            "lw_dice_ET": 0.7593,
+            "dice_ET": 0.8355,
+            "fp_lesions_ET": 0.1322
+          },
+          {
+            "threshold": 100,
+            "lw_dice_ET": 0.7529,
+            "dice_ET": 0.8329,
+            "fp_lesions_ET": 0.0992
+          },
+          {
+            "threshold": 200,
+            "lw_dice_ET": 0.7485,
+            "dice_ET": 0.8327,
+            "fp_lesions_ET": 0.0909
+          },
+          {
+            "threshold": 500,
+            "lw_dice_ET": 0.7499,
+            "dice_ET": 0.832,
+            "fp_lesions_ET": 0.0331
+          }
+        ],
+        "chosen_threshold_voxels": 50,
+        "test_cases": 252,
+        "test_lw_dice_ET_before_after": [
+          0.7148,
+          0.7586
+        ],
+        "test_lw_dice_ET_change": [
+          0.0438,
+          0.028,
+          0.0591
+        ],
+        "test_dice_ET_change": [
+          -0.0001,
+          -0.0005,
+          0.0004
+        ],
+        "test_fp_lesions_ET_before_after": [
+          228,
+          45
+        ],
+        "test_missed_ET_before_after": [
+          23,
+          29
+        ]
+      }
+    },
+    "unet": {
+      "WT": {
+        "false_positives": 159,
+        "true_components": 425,
+        "fp_voxels_q25_median_q75": [
+          4,
+          19,
+          88
+        ],
+        "tp_voxels_q25_median_q75": [
+          144,
+          40424,
+          95852
+        ],
+        "fp_under_10_voxels": 62,
+        "fp_under_20_voxels": 80,
+        "fp_under_50_voxels": 103,
+        "fp_under_100_voxels": 124,
+        "fp_cases": 74,
+        "fp_mean_prob_median": 0.564,
+        "tp_mean_prob_median": 0.948
+      },
+      "TC": {
+        "false_positives": 34,
+        "true_components": 358,
+        "fp_voxels_q25_median_q75": [
+          5,
+          16,
+          175
+        ],
+        "tp_voxels_q25_median_q75": [
+          717,
+          15929,
+          39032
+        ],
+        "fp_under_10_voxels": 14,
+        "fp_under_20_voxels": 19,
+        "fp_under_50_voxels": 21,
+        "fp_under_100_voxels": 23,
+        "fp_cases": 25,
+        "fp_mean_prob_median": 0.598,
+        "tp_mean_prob_median": 0.943
+      },
+      "ET": {
+        "false_positives": 129,
+        "true_components": 512,
+        "fp_voxels_q25_median_q75": [
+          3,
+          13,
+          54
+        ],
+        "tp_voxels_q25_median_q75": [
+          10,
+          994,
+          16635
+        ],
+        "fp_under_10_voxels": 59,
+        "fp_under_20_voxels": 78,
+        "fp_under_50_voxels": 95,
+        "fp_under_100_voxels": 108,
+        "fp_cases": 42,
+        "fp_mean_prob_median": 0.607,
+        "tp_mean_prob_median": 0.861
+      },
+      "size_filter_ET": {
+        "validation_curve": [
+          {
+            "threshold": 0,
+            "lw_dice_ET": 0.7291,
+            "dice_ET": 0.8376,
+            "fp_lesions_ET": 0.562
+          },
+          {
+            "threshold": 10,
+            "lw_dice_ET": 0.7449,
+            "dice_ET": 0.8368,
+            "fp_lesions_ET": 0.2893
+          },
+          {
+            "threshold": 20,
+            "lw_dice_ET": 0.7579,
+            "dice_ET": 0.844,
+            "fp_lesions_ET": 0.2149
+          },
+          {
+            "threshold": 50,
+            "lw_dice_ET": 0.7716,
+            "dice_ET": 0.8441,
+            "fp_lesions_ET": 0.1157
+          },
+          {
+            "threshold": 100,
+            "lw_dice_ET": 0.767,
+            "dice_ET": 0.8367,
+            "fp_lesions_ET": 0.0744
+          },
+          {
+            "threshold": 200,
+            "lw_dice_ET": 0.7595,
+            "dice_ET": 0.8364,
+            "fp_lesions_ET": 0.0579
+          },
+          {
+            "threshold": 500,
+            "lw_dice_ET": 0.7481,
+            "dice_ET": 0.8262,
+            "fp_lesions_ET": 0.0331
+          }
+        ],
+        "chosen_threshold_voxels": 50,
+        "test_cases": 252,
+        "test_lw_dice_ET_before_after": [
+          0.7321,
+          0.7691
+        ],
+        "test_lw_dice_ET_change": [
+          0.037,
+          0.0202,
+          0.0533
+        ],
+        "test_dice_ET_change": [
+          0.0036,
+          -0.0007,
+          0.0133
+        ],
+        "test_fp_lesions_ET_before_after": [
+          129,
+          34
+        ],
+        "test_missed_ET_before_after": [
+          21,
+          29
+        ]
+      }
+    }
+  },
+  "between_models_lw_dice_ET": {
+    "before_filter": [
+      0.0173,
+      0.0009,
+      0.0322
+    ],
+    "after_filter": [
+      0.0105,
+      -0.0032,
+      0.0245
+    ]
+  }
+}

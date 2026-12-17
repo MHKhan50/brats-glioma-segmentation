@@ -251,9 +251,10 @@ on the validation cases (50 voxels for both models) and scored the test cases on
 to 45 for SwinUNETR and from 129 to 34 for the U-Net, and lesion-wise ET Dice rose to 0.759 and 0.769 (gains of
 0.044 [0.028, 0.059] and 0.037 [0.020, 0.053]), while voxel Dice changed by less than 0.004. The filter also removed some
 true small lesions: missed ET lesions rose from 23 to 29 for SwinUNETR and from 21 to 29 for the U-Net. The
-lesion-wise gap between the models narrowed from 0.017 to 0.011 and kept its sign. Before the filter its paired
-interval only just excluded zero (upper end $-0.0001$), so after it the difference is smaller and should not be read as
-statistically clear: most of SwinUNETR's lesion-wise deficit comes from small components that a size filter removes,
+lesion-wise gap between the models narrowed from 0.017 to 0.011 and kept its sign, but its paired patient-level
+interval now includes zero (U-Net minus SwinUNETR $+0.011$, 95\% CI $-0.003$ to $+0.025$, against $+0.017$, $+0.001$
+to $+0.032$ in the same scoring without the filter). After the filter the difference is therefore not statistically
+clear: most of SwinUNETR's lesion-wise deficit comes from small components that a size filter removes,
 and what remains is at most a small advantage for the U-Net.
 
 \paragraph{Ensembling.} Averaging three seeds helped both models on the lesion-wise metric more than on voxel
