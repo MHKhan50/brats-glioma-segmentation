@@ -244,7 +244,7 @@ without eight-flip TTA.}
 \label{fig:fpseeds}
 \end{figure}
 
-\paragraph{A size filter narrows the gap but does not close it.} Most false-positive ET components are small: the
+\paragraph{A size filter narrows the gap.} Most false-positive ET components are small: the
 median SwinUNETR false positive has 9 voxels and the median U-Net one 13, against about 1,000 to 1,400 voxels for
 correctly found lesions. As a sensitivity analysis we removed predicted ET components below a size threshold chosen
 on the validation cases (50 voxels for both models) and scored the test cases once (\code{notebooks/07\_brats\_fp\_size\_gpu.ipynb}). False positives fell from 228
