@@ -217,8 +217,9 @@ score of this case.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{fig_case.pdf}
-\caption{Test case BraTS-GLI-01505-000, three axial slices of the post-contrast T1 image in the $128^3$ model space:
+\includegraphics[width=0.78\linewidth]{fig_case.png}
+\caption{Test case BraTS-GLI-01505-000, three axial slices of the post-contrast T1 image in the $128^3$ model space,
+cropped around the tumour and shown with smooth upsampling:
 reference segmentation and the seed ensembles of the U-Net and SwinUNETR without TTA. Red outlines: predicted ET
 components that touch no reference lesion in the model space (2 for the U-Net, 12 for SwinUNETR; dilated by three
 voxels). Scored in the original image space, as in the text and tables, the counts are 1 and 8, because resampling
