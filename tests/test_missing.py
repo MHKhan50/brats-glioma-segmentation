@@ -1,3 +1,4 @@
+import pytest
 import numpy as np
 import pandas as pd
 
@@ -26,6 +27,7 @@ def test_summary(tmp_path):
 
 
 def test_modality_dropout_zeroes_one_channel(tmp_path):
+    pytest.importorskip("torch")  # training extra; CI installs only the light dependencies
     import numpy as np
     from brats_seg.train import CaseDataset, build_model
     arr = np.zeros((5, 128, 128, 128), np.uint8); arr[:4] = 200; arr[4, 60:70, 60:70, 60:70] = 1
