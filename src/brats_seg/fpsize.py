@@ -151,5 +151,22 @@ def summarise(out_dir: str) -> dict:
             "test_fp_lesions_ET_before_after": [int(a.fp_lesions_ET.sum()), int(b.fp_lesions_ET.sum())],
             "test_missed_ET_before_after": [int(a.missed_ET.sum()), int(b.missed_ET.sum())]}
         res["models"][name] = r
+    if {"unet", "swinunetr"} <= set(res["models"]):
+        res["between_models_lw_dice_ET"] = between_models(scores, {m: res["models"][m]["size_filter_ET"]
+                                                                   ["chosen_threshold_voxels"] for m in res["models"]})
     (out / "fp_size_summary.json").write_text(json.dumps(res, indent=2))
     return res
+
+
+def between_models(scores: pd.DataFrame, chosen: dict) -> dict:
+    """Paired U-Net minus SwinUNETR lesion-wise ET Dice on the test cases, before and after each model's size filter
+    (mean difference and patient-level bootstrap 95% CI)."""
+    test = scores[scores.split == "test"]
+    out = {}
+    for label, thr in (("before_filter", {m: 0 for m in chosen}), ("after_filter", chosen)):
+        u = test[(test.model == "unet") & (test.threshold == thr["unet"])].set_index("case_id")
+        w = test[(test.model == "swinunetr") & (test.threshold == thr["swinunetr"])].set_index("case_id")
+        ids = sorted(set(u.index) & set(w.index))
+        out[label] = paired_bootstrap(w.loc[ids, "lw_dice_ET"].values, u.loc[ids, "lw_dice_ET"].values,
+                                      u.loc[ids, "patient"].values)
+    return out
