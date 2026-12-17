@@ -115,6 +115,14 @@ training crops, one random sequence is replaced by the brain mean. It was then g
 Per-case scores: `results/analysis_per_case.csv`. Every number and figure in the paper: `python scripts/paper_stats.py`.
 The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not the official container.
 
+### Example case
+
+Test case BraTS-GLI-01505-000, chosen by a fixed rule (`src/brats_seg/casefig.py`): both models segment the tumour
+well (voxel ET Dice 0.89 and 0.82), but SwinUNETR adds small enhancing components that touch no reference lesion
+(red outlines), which is what the lesion-wise metric penalises.
+
+![Example case: reference, U-Net and SwinUNETR](results/case_figure/case_figure.png)
+
 ## Paper
 
 *Equal in Voxels, Not in Lesions: A Paired Comparison of a 3D U-Net and SwinUNETR on BraTS 2023 Adult Glioma*, preprint, December 2026: [doi:10.5281/zenodo.24720800](https://doi.org/10.5281/zenodo.24720800) (PDF also in `paper/main.pdf`).
