@@ -42,6 +42,28 @@ Each `.pt` holds `{"state_dict": ...}` (float32, CPU) and loads with `torch.load
 
 Voxel Dice is equivalent within ±0.01 in all regions; lesion-wise, the U-Net is ahead on ET without test-time flips (−0.017, 95% CI −0.035 to −0.0001), because SwinUNETR adds more spurious enhancing components. Training time per seed on one T4: about 126 min (U-Net) vs 218 min (SwinUNETR). The lesion-wise metric is a re-implementation of the BraTS 2023 definition, not the official container.
 
+<!-- size-filter -->
+## Small false positives and a size filter
+
+The lesion-wise gap between the models comes from small false-positive enhancing-tumour (ET) components. Their median
+size is 13 voxels for the U-Net and 9 for SwinUNETR, against about 1,000 to 1,400 for real lesions. A minimum-size
+filter of 50 voxels, chosen on the validation cases only and applied once to the 252 test cases:
+
+| Seed ensemble | Lesion-wise ET Dice, before → after (95% CI of change) | False-positive ET lesions | Missed ET lesions |
+|---|---|---|---|
+| U-Net | 0.732 → 0.769 (+0.020 to +0.053) | 129 → 34 | 21 → 29 |
+| SwinUNETR | 0.715 → 0.759 (+0.028 to +0.059) | 228 → 45 | 23 → 29 |
+
+Voxel Dice does not change. After filtering, the U-Net's lesion-wise ET lead falls from 0.017 to 0.011 (95% CI −0.003
+to +0.025), no longer statistically clear. The filter costs six to eight more missed small lesions, a trade-off for
+clinicians to set, not for the metric.
+
+![Example case: reference, U-Net and SwinUNETR](figures/case_figure.png)
+
+Example test case BraTS-GLI-01505-000, chosen by a fixed rule: both models outline the tumour well (voxel ET Dice
+0.89 and 0.82), but SwinUNETR adds small enhancing components that touch no reference lesion (red outlines).
+<!-- /size-filter -->
+
 ## Input and use
 
 Input: 4 channels in the order `t1n, t1c, t2w, t2f` (BraTS 2023 naming), each cropped to the brain's bounding box (2-voxel margin), resampled to 128³, z-scored inside the brain and clipped to [−4, 6] SD, exactly as `brats_seg.data.preprocess_arrays`. Output: 3 logits per voxel (WT, TC, ET); apply a sigmoid, threshold at 0.5, then enforce ET ⊂ TC ⊂ WT. Inference uses a 96³ sliding window with 50% overlap and Gaussian blending.
