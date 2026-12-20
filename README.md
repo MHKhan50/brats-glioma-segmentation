@@ -187,3 +187,9 @@ Code: MIT. BraTS data: their own terms; not included.
   url       = {https://doi.org/10.5281/zenodo.24713525}
 }
 ```
+
+## Authors
+
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
