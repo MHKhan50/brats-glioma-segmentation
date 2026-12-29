@@ -165,6 +165,14 @@ brats-seg analyse --reports reports
 
 Code: MIT. BraTS data: their own terms; not included.
 
+## Limitations
+
+- **Lesion-wise metric re-implemented.** The official BraTS evaluation container was not run. The implementation follows the published definition (50-voxel minimum lesion, 3-voxel dilation for matching, Dice 0 and HD95 374 for misses and false positives) but does not size-filter predicted components; removing small predicted components raises both models' lesion-wise scores and narrows the gap to a difference that is no longer statistically clear. Both models are scored with the same code on the same predictions.
+- **Resolution and budget.** Images are resampled to 128³ inside the brain box, below native resolution, and trained for 60 epochs on one GPU type. Absolute scores are below challenge-winning systems with larger budgets and ensembles; the conclusions concern this matched protocol.
+- **One split, one dataset.** One patient-level split of the public training cohort; no external test set and no other tumour types. Hyperparameters other than the learning rate were shared, not tuned per model, and SwinUNETR used feature size 24.
+- **Post-processing.** The main comparison uses raw thresholded outputs. The only post-processing tested is one ET size filter, chosen on validation cases and applied once; it removes most false positives but raises missed ET lesions (23 to 29 for SwinUNETR, 21 to 29 for the U-Net).
+- **Not a medical device.** Research software; no clinical claims.
+
 ## Citation
 
 ```bibtex
