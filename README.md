@@ -161,6 +161,10 @@ brats-seg analyse --reports reports
 | 0.6 | U-Net trained with modality dropout (`--model unet_md`, notebook 09), then the same missing-sequence test: done, see v0.6 above |
 | 1.0 | Paper, released weights on Hugging Face and a browser viewer for MRI slices with the predicted regions |
 
+## Datasets, models and demos
+
+- Model (Hugging Face): <https://huggingface.co/MHkhan50/brats-glioma-unet-swinunetr>
+
 ## Licence
 
 Code: MIT. BraTS data: their own terms; not included.
